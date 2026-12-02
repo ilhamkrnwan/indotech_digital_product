@@ -130,8 +130,15 @@ class DPM_Midtrans_Orders {
             wp_send_json_error( [ 'message' => 'Pembayaran sedang tidak tersedia. Coba lagi nanti.' ], 503 );
         }
 
-        $sale_price = (int) get_post_meta( $product_id, '_sale_price', true );
-        $price = $sale_price > 0 ? $sale_price : (int) get_post_meta( $product_id, '_price', true );
+        if ( function_exists( 'digitalproduk_get_product_prices' ) ) {
+            $price = digitalproduk_get_product_prices( $product_id )['checkout'];
+        } else {
+            if ( (int) get_post_meta( $product_id, '_checkout_price', true ) > 0 ) {
+                wp_send_json_error( [ 'message' => 'Harga checkout sedang tidak tersedia. Coba lagi nanti.' ], 503 );
+            }
+            $sale_price = (int) get_post_meta( $product_id, '_sale_price', true );
+            $price = $sale_price > 0 ? $sale_price : (int) get_post_meta( $product_id, '_price', true );
+        }
 
         if ( $price <= 0 ) {
             wp_send_json_error( [ 'message' => 'Harga produk tidak valid.' ] );

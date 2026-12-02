@@ -5,12 +5,54 @@
  * Categories: digitalproduk-landing
  * Inserter: no
  */
-$checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1' ], home_url( '/checkout/' ) );
-$order_url    = home_url( '/thank-you/' );
-$catalog_url = get_post_type_archive_link( 'digital_product' );
+$is_storefront = ! is_page_template( 'page-hrd-editorial' );
+$catalog_url   = get_post_type_archive_link( 'digital_product' );
+$order_url     = home_url( '/thank-you/' );
+$footer_class  = 'dp-hrd-footer editorial-footer';
+$action_url    = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1' ], home_url( '/checkout/' ) );
+$images        = [
+    '/assets/images/hrd/index-hrd-operations-lineart.webp',
+    '/assets/images/hrd/grid-hrd-manager-lineart.webp',
+    '/assets/images/hrd/grid-hrd-generalist-lineart.webp',
+];
+$footer_links = [
+    'Isi paket' => '#isi-paket',
+    'Harga paket' => '#penawaran',
+    'Cek pesanan' => $order_url,
+];
+$footer_labels = [];
+$home_section  = is_front_page() ? '' : home_url( '/' );
+
+if ( $is_storefront ) {
+    $footer_class .= ' dp-home-footer';
+    $action_url = $catalog_url ?: home_url( '/produk/' );
+    $images     = [
+        '/assets/images/products/fullstack-laravel-vue-marketplace/slide-1.svg',
+        '/assets/images/products/saas-dashboard-ui-kit-figma-pro/slide-1.svg',
+        '/assets/images/products/ultimate-freelance-os-notion/slide-1.svg',
+    ];
+    $footer_links = [
+        'Semua produk' => $action_url,
+        'Kategori' => $home_section . '#kategori',
+        'Cara pembelian' => $home_section . '#cara-kerja',
+        'Cek pesanan' => $order_url,
+        'Pertanyaan umum' => $home_section . '#faq',
+    ];
+    $hrd_url = digitalproduk_theme_hrd_landing_url();
+    if ( $hrd_url ) {
+        $footer_links['HRD Starterpack'] = $hrd_url;
+    }
+    $footer_labels = [
+        [ 'label' => 'Source Code', 'alternate' => 'Web & Fullstack', 'url' => $action_url ],
+        [ 'label' => 'UI Kit & Notion', 'alternate' => 'Desain & Sistem', 'url' => $action_url ],
+        [ 'label' => 'E-book & Bisnis', 'alternate' => 'Dokumen Siap Edit', 'url' => $hrd_url ?: $action_url ],
+    ];
+} elseif ( $catalog_url ) {
+    $footer_links['Semua produk'] = $catalog_url;
+}
 ?>
-<!-- wp:group {"layout":{"type":"default"},"className":"dp-hrd-footer editorial-footer"} -->
-<div class="wp-block-group dp-hrd-footer editorial-footer">
+<!-- wp:group {"layout":{"type":"default"},"className":<?php echo wp_json_encode( $footer_class ); ?>} -->
+<div class="wp-block-group <?php echo esc_attr( $footer_class ); ?>">
 <!-- wp:group {"layout":{"type":"default"},"className":"editorial-shell"} -->
 <div class="wp-block-group editorial-shell">
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-lead"} -->
@@ -18,13 +60,13 @@ $catalog_url = get_post_type_archive_link( 'digital_product' );
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-brand"} -->
 <div class="wp-block-group footer-brand">
 <!-- wp:paragraph -->
-<p><a href="#top">Indotechnology</a></p>
+<p><a href="<?php echo esc_url( $is_storefront ? home_url( '/' ) : '#top' ); ?>">Indotechnology</a></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"dp-footer-arrow"} -->
-<div class="wp-block-button dp-footer-arrow"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Checkout HRD Starterpack</a></div>
+<div class="wp-block-button dp-footer-arrow"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $is_storefront ? $home_section . '#katalog' : $action_url ); ?>"><?php echo $is_storefront ? 'Ke katalog di beranda' : 'Checkout HRD Starterpack'; ?></a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
@@ -34,7 +76,7 @@ $catalog_url = get_post_type_archive_link( 'digital_product' );
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-order"} -->
 <div class="wp-block-group footer-order">
 <!-- wp:paragraph {"className":"footer-order-message"} -->
-<p class="footer-order-message">Mulai rapikan dokumen HRD timmu hari ini.</p>
+<p class="footer-order-message"><?php echo $is_storefront ? 'Temukan aset digital untuk proyek berikutnya.' : 'Mulai rapikan dokumen HRD timmu hari ini.'; ?></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-order-action"} -->
@@ -42,24 +84,18 @@ $catalog_url = get_post_type_archive_link( 'digital_product' );
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"dp-footer-cta"} -->
-<div class="wp-block-button dp-footer-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Lihat checkout</a></div>
+<div class="wp-block-button dp-footer-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $action_url ); ?>"><?php echo $is_storefront ? 'Jelajahi katalog' : 'Lihat checkout'; ?></a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
 
 <!-- wp:group {"layout":{"type":"default"},"className":"editorial-avatars"} -->
 <div class="wp-block-group editorial-avatars">
+<?php foreach ( $images as $image ) : ?>
 <!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="<?php echo esc_url( get_theme_file_uri( '/assets/images/hrd/index-hrd-operations-lineart.webp' ) ); ?>" alt=""/></figure>
+<figure class="wp-block-image size-full"><img src="<?php echo esc_url( get_theme_file_uri( $image ) ); ?>" alt=""<?php echo $is_storefront ? ' loading="lazy" decoding="async"' : ''; ?>/></figure>
 <!-- /wp:image -->
-
-<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="<?php echo esc_url( get_theme_file_uri( '/assets/images/hrd/grid-hrd-manager-lineart.webp' ) ); ?>" alt=""/></figure>
-<!-- /wp:image -->
-
-<!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="<?php echo esc_url( get_theme_file_uri( '/assets/images/hrd/grid-hrd-generalist-lineart.webp' ) ); ?>" alt=""/></figure>
-<!-- /wp:image -->
+<?php endforeach; ?>
 </div>
 <!-- /wp:group -->
 </div>
@@ -72,30 +108,22 @@ $catalog_url = get_post_type_archive_link( 'digital_product' );
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-links"} -->
 <div class="wp-block-group footer-links">
 <!-- wp:paragraph -->
-<p>Bundel dokumen HRD dan E-book 2027 oleh Indotechnology.</p>
+<p><?php echo $is_storefront ? 'Katalog produk digital Indotechnology.' : 'Bundel dokumen HRD dan E-book 2027 oleh Indotechnology.'; ?></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-nav-links"} -->
 <div class="wp-block-group footer-nav-links">
 <!-- wp:paragraph -->
-<p><strong>HRD Starterpack</strong></p>
+<p><strong><?php echo $is_storefront ? 'Jelajahi' : 'HRD Starterpack'; ?></strong></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:list {"className":"footer-link-list"} -->
-<ul class="wp-block-list footer-link-list"><!-- wp:list-item -->
-<li><a href="#isi-paket">Isi paket</a></li>
-<!-- /wp:list-item -->
+<ul class="wp-block-list footer-link-list">
+<?php foreach ( $footer_links as $label => $url ) : ?>
 <!-- wp:list-item -->
-<li><a href="#penawaran">Harga paket</a></li>
+<li><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?></a></li>
 <!-- /wp:list-item -->
-<!-- wp:list-item -->
-<li><a href="<?php echo esc_url( $order_url ); ?>">Cek pesanan</a></li>
-<!-- /wp:list-item -->
-<?php if ( $catalog_url ) : ?>
-<!-- wp:list-item -->
-<li><a href="<?php echo esc_url( $catalog_url ); ?>">Semua produk</a></li>
-<!-- /wp:list-item -->
-<?php endif; ?>
+<?php endforeach; ?>
 </ul>
 <!-- /wp:list -->
 </div>
@@ -118,9 +146,18 @@ $catalog_url = get_post_type_archive_link( 'digital_product' );
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-signature"} -->
 <div class="wp-block-group footer-signature">
 <!-- wp:paragraph {"className":"footer-wordmark"} -->
-<p class="footer-wordmark">HRD Kit.</p>
+<p class="footer-wordmark"><?php echo $is_storefront ? 'Produk digital.' : 'HRD Kit.'; ?></p>
 <!-- /wp:paragraph -->
 
+<?php if ( $is_storefront && $footer_labels ) : ?>
+<!-- wp:html -->
+<ul class="footer-labels" role="list" aria-label="Kategori produk digital">
+<?php foreach ( $footer_labels as $label ) : ?>
+<li><a class="editorial-has-swap" href="<?php echo esc_url( $label['url'] ); ?>"><span class="editorial-swap"><span><?php echo esc_html( $label['label'] ); ?></span><span aria-hidden="true"><?php echo esc_html( $label['alternate'] ); ?></span></span></a></li>
+<?php endforeach; ?>
+</ul>
+<!-- /wp:html -->
+<?php elseif ( ! $is_storefront ) : ?>
 <!-- wp:list {"className":"footer-labels"} -->
 <ul class="wp-block-list footer-labels"><!-- wp:list-item -->
 <li>E-book 2027</li>
@@ -132,6 +169,7 @@ $catalog_url = get_post_type_archive_link( 'digital_product' );
 <li>Google Drive</li>
 <!-- /wp:list-item --></ul>
 <!-- /wp:list -->
+<?php endif; ?>
 </div>
 <!-- /wp:group -->
 

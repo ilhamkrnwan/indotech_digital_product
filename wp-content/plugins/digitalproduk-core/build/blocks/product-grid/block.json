@@ -42,6 +42,10 @@
     "useMainQuery": {
       "type": "boolean",
       "default": false
+    },
+    "prioritizeReady": {
+      "type": "boolean",
+      "default": false
     }
   },
   "textdomain": "digitalproduk-core",

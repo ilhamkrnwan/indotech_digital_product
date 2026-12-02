@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIGITALPRODUK_VERSION', '2.0.0' );
+define( 'DIGITALPRODUK_VERSION', '2.0.1' );
 
 add_action( 'after_setup_theme', function() {
     add_theme_support( 'wp-block-styles' );
@@ -33,23 +33,48 @@ add_action( 'enqueue_block_assets', function() {
         filemtime( get_stylesheet_directory() . '/style.css' )
     );
 
-    if ( is_admin() || is_page_template( [ 'page-hrd-editorial', 'page-checkout', 'page-thank-you' ] ) || is_page( [ 'checkout', 'thank-you' ] ) ) {
-        wp_enqueue_style( 'digitalproduk-editorial-font', 'https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap', [], null );
+    wp_enqueue_style( 'digitalproduk-editorial-font', 'https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap', [], null );
+    wp_enqueue_style(
+        'digitalproduk-hrd-editorial',
+        get_theme_file_uri( '/assets/css/hrd-editorial.css' ),
+        [ 'digitalproduk-style', 'digitalproduk-editorial-font' ],
+        filemtime( get_theme_file_path( '/assets/css/hrd-editorial.css' ) )
+    );
+
+    if ( ! is_page_template( 'page-hrd-editorial' ) ) {
         wp_enqueue_style(
-            'digitalproduk-hrd-editorial',
-            get_theme_file_uri( '/assets/css/hrd-editorial.css' ),
-            [ 'digitalproduk-style', 'digitalproduk-editorial-font' ],
-            filemtime( get_theme_file_path( '/assets/css/hrd-editorial.css' ) )
+            'digitalproduk-storefront-home',
+            get_theme_file_uri( '/assets/css/storefront-home.css' ),
+            [ 'digitalproduk-hrd-editorial' ],
+            filemtime( get_theme_file_path( '/assets/css/storefront-home.css' ) )
         );
     }
 } );
 
 add_action( 'wp_enqueue_scripts', function() {
+    wp_register_script(
+        'digitalproduk-editorial-typing',
+        get_theme_file_uri( '/assets/js/editorial-typing.js' ),
+        [],
+        filemtime( get_theme_file_path( '/assets/js/editorial-typing.js' ) ),
+        [ 'in_footer' => true, 'strategy' => 'defer' ]
+    );
+
+    if ( is_front_page() ) {
+        wp_enqueue_script(
+            'digitalproduk-storefront-home',
+            get_theme_file_uri( '/assets/js/storefront-home.js' ),
+            [ 'digitalproduk-editorial-typing' ],
+            filemtime( get_theme_file_path( '/assets/js/storefront-home.js' ) ),
+            [ 'in_footer' => true, 'strategy' => 'defer' ]
+        );
+    }
+
     if ( is_page_template( 'page-hrd-editorial' ) ) {
         wp_enqueue_script(
             'digitalproduk-hrd-editorial',
             get_theme_file_uri( '/assets/js/hrd-editorial.js' ),
-            [],
+            [ 'digitalproduk-editorial-typing' ],
             filemtime( get_theme_file_path( '/assets/js/hrd-editorial.js' ) ),
             true
         );
@@ -63,17 +88,35 @@ add_action( 'template_redirect', function() {
     }
 } );
 
+function digitalproduk_theme_hrd_landing_url() {
+    $page = get_page_by_path( 'hrd', OBJECT, 'page' );
+    return $page && 'publish' === $page->post_status ? get_permalink( $page ) : '';
+}
+
+add_action( 'template_redirect', function() {
+    if ( is_preview() || ! is_singular( 'digital_product' ) || 'hrd-starterpack' !== get_queried_object()->post_name ) {
+        return;
+    }
+
+    $landing_url = digitalproduk_theme_hrd_landing_url();
+    if ( $landing_url && wp_safe_redirect( $landing_url, 302 ) ) {
+        exit;
+    }
+} );
+
 add_action( 'wp_head', function() {
     if ( is_page( [ 'checkout', 'thank-you' ] ) || is_page_template( [ 'page-checkout', 'page-thank-you' ] ) ) {
         echo '<meta name="referrer" content="no-referrer">' . "\n";
     }
 }, 0 );
 
-add_filter( 'digitalproduk_checkout_product_cover', function( $cover, $product ) {
+$digitalproduk_editorial_cover = static function( $cover, $product ) {
     return ( $product['slug'] ?? '' ) === 'hrd-starterpack'
         ? get_theme_file_uri( '/assets/images/hrd/hero-hrd-lineart.webp' )
         : $cover;
-}, 10, 2 );
+};
+add_filter( 'digitalproduk_checkout_product_cover', $digitalproduk_editorial_cover, 10, 2 );
+add_filter( 'digitalproduk_catalog_product_cover', $digitalproduk_editorial_cover, 10, 2 );
 
 add_action( 'init', function() {
     if ( function_exists( 'register_block_pattern_category' ) ) {

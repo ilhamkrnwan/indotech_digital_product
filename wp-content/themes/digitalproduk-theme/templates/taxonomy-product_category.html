@@ -1,20 +1,24 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","layout":{"type":"default"}} -->
-<main class="wp-block-group">
-	<!-- wp:group {"align":"full","style":{"color":{"gradient":"var(--wp--preset--gradient--hero-navy)"},"spacing":{"padding":{"top":"3.5rem","bottom":"3.5rem"}}},"textColor":"surface","layout":{"type":"constrained"}} -->
-	<div class="wp-block-group alignfull has-surface-color has-text-color has-background" style="background:var(--wp--preset--gradient--hero-navy);padding-top:3.5rem;padding-bottom:3.5rem">
-		<!-- wp:query-title {"type":"archive","textAlign":"center","textColor":"surface","fontSize":"xx-large","showPrefix":false} /-->
-		<!-- wp:term-description {"textAlign":"center","style":{"color":{"text":"#cbd5e1"}}} /-->
-	</div>
+<!-- wp:group {"tagName":"main","className":"dp-editorial-page","layout":{"type":"default"}} -->
+<main class="wp-block-group dp-editorial-page">
+	<!-- wp:group {"tagName":"section","className":"editorial-hero dp-page-hero","layout":{"type":"constrained"}} -->
+	<section class="wp-block-group editorial-hero dp-page-hero">
+		<!-- wp:query-title {"type":"archive","level":1,"showPrefix":false} /-->
+		<!-- wp:term-description /-->
+	</section>
 	<!-- /wp:group -->
 
-	<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"3rem","bottom":"4rem"}}},"layout":{"type":"constrained"}} -->
-	<div class="wp-block-group alignfull" style="padding-top:3rem;padding-bottom:4rem">
-		<!-- wp:digitalproduk/product-grid {"align":"wide","columns":3,"useMainQuery":true,"showFilter":true,"showSearch":true} /-->
-	</div>
+	<!-- wp:group {"tagName":"section","className":"dp-page-catalog dp-catalog-view","layout":{"type":"default"}} -->
+	<section class="wp-block-group dp-page-catalog dp-catalog-view" aria-label="Produk dalam kategori">
+		<!-- wp:group {"className":"editorial-shell","layout":{"type":"default"}} -->
+		<div class="wp-block-group editorial-shell">
+			<!-- wp:digitalproduk/product-grid {"columns":3,"useMainQuery":true,"showFilter":true} /-->
+		</div>
+		<!-- /wp:group -->
+	</section>
 	<!-- /wp:group -->
 </main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
+<!-- wp:template-part {"slug":"footer-hrd-editorial","tagName":"footer"} /-->

@@ -47,22 +47,74 @@ if ( $cta_action === 'scroll' ) {
 
 if ( ( $attributes['presentation'] ?? '' ) === 'editorial' ) :
     $editorial_title = trim( $attributes['editorialTitle'] ?? '' ) ?: html_entity_decode( $product['title'], ENT_QUOTES, 'UTF-8' );
+    $daily_offer = $product['daily_offer'];
+    $bonus_description = trim( $attributes['editorialBonusDescription'] ?? '' );
     ?>
     <div <?php echo $wrapper_attributes; ?>>
         <div class="offer-card-header">
             <h3><?php echo esc_html( $editorial_title ); ?></h3>
             <?php if ( $show_badge ) : ?><span><?php echo esc_html( $badge_text ); ?></span><?php endif; ?>
         </div>
-        <?php if ( $product['orig_fmt'] ) : ?>
-            <div class="offer-comparison">
-                <div><span><?php esc_html_e( 'Harga normal', 'digitalproduk-core' ); ?></span><del class="offer-previous-price"><?php echo esc_html( $product['orig_fmt'] ); ?><span class="offer-price-strike" aria-hidden="true"></span></del></div>
+        <?php if ( $product['orig_fmt'] || $daily_offer ) : ?>
+            <div class="<?php echo esc_attr( $daily_offer ? 'offer-comparison offer-comparison--daily' : 'offer-comparison' ); ?>">
+                <?php if ( $product['orig_fmt'] ) : ?>
+                    <div>
+                        <span><?php echo esc_html( $daily_offer ? __( 'Harga asli e-book', 'digitalproduk-core' ) : __( 'Harga normal', 'digitalproduk-core' ) ); ?></span>
+                        <del class="offer-previous-price"><?php echo esc_html( $product['orig_fmt'] ); ?><span class="offer-price-strike" aria-hidden="true"></span></del>
+                    </div>
+                <?php endif; ?>
+                <?php if ( $daily_offer ) : ?>
+                    <div class="offer-monthly-step">
+                        <span><?php esc_html_e( 'Promo bulan', 'digitalproduk-core' ); ?> <b data-dp-offer-month><?php echo esc_html( digitalproduk_offer_month() ); ?></b></span>
+                        <strong class="offer-monthly-price"><?php echo esc_html( $product['price_fmt'] ); ?></strong>
+                    </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
-        <div class="offer-price-action">
-            <div><p><?php esc_html_e( 'Harga paket', 'digitalproduk-core' ); ?></p><p class="offer-current-price"><?php echo esc_html( $product['price_fmt'] ); ?></p></div>
-            <a class="editorial-button" href="<?php echo esc_url( $cta_href ); ?>"><?php echo esc_html( $cta_label ); ?></a>
-        </div>
+        <?php if ( $daily_offer ) : ?>
+            <div class="offer-daily">
+                <div class="offer-daily-head">
+                    <p class="offer-daily-label"><?php esc_html_e( 'Order hari ini', 'digitalproduk-core' ); ?></p>
+                    <?php digitalproduk_render_offer_clock( true ); ?>
+                </div>
+                <div class="offer-price-action">
+                    <div class="offer-daily-total">
+                        <p class="offer-current-price"><?php echo esc_html( $product['checkout_fmt'] ); ?></p>
+                        <?php if ( $product['bonus_fmt'] ) : ?>
+                            <p class="offer-checkout-bonus">
+                                <strong><?php esc_html_e( '+ Bonus gratis', 'digitalproduk-core' ); ?></strong>
+                                <?php if ( ! $bonus_description ) :
+                                    printf( esc_html__( 'senilai %s', 'digitalproduk-core' ), esc_html( $product['bonus_fmt'] ) );
+                                endif; ?>
+                            </p>
+                        <?php endif; ?>
+                    </div>
+                    <a class="editorial-button" href="<?php echo esc_url( $cta_href ); ?>"><?php echo esc_html( $cta_label ); ?></a>
+                </div>
+            </div>
+        <?php else : ?>
+            <div class="offer-price-action">
+                <div>
+                    <p><?php esc_html_e( 'Harga paket', 'digitalproduk-core' ); ?></p>
+                    <p class="offer-current-price"><?php echo esc_html( $product['price_fmt'] ); ?></p>
+                </div>
+                <a class="editorial-button" href="<?php echo esc_url( $cta_href ); ?>"><?php echo esc_html( $cta_label ); ?></a>
+            </div>
+        <?php endif; ?>
     </div>
+    <?php if ( $daily_offer && $product['bonus_fmt'] && $bonus_description ) : ?>
+        <div class="offer-bonus">
+            <div class="offer-bonus-detail">
+                <h3><?php esc_html_e( 'Bonus paket', 'digitalproduk-core' ); ?></h3>
+                <p><?php echo esc_html( $bonus_description ); ?></p>
+            </div>
+            <div class="offer-bonus-price">
+                <del class="offer-bonus-original"><?php echo esc_html( $product['bonus_fmt'] ); ?></del>
+                <strong class="offer-bonus-free"><?php esc_html_e( 'Gratis', 'digitalproduk-core' ); ?></strong>
+                <span class="offer-bonus-condition"><?php esc_html_e( 'Jika order sekarang', 'digitalproduk-core' ); ?></span>
+            </div>
+        </div>
+    <?php endif; ?>
     <?php return; ?>
 <?php endif;
 ?>

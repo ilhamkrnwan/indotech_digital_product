@@ -31,16 +31,25 @@ foreach ( $is_locked && ! $selected_id ? [] : get_posts( $query ) as $product_id
         continue;
     }
     $products[ $product_id ] = array_intersect_key( $data, array_flip( [
-        'id', 'title', 'price_fmt', 'orig_fmt', 'sale_price', 'file_format', 'cover',
+        'id', 'title', 'excerpt', 'orig_fmt', 'checkout_price', 'daily_offer', 'bonus_fmt', 'file_format', 'access_note', 'features', 'cover',
     ] ) );
+    $products[ $product_id ]['category_name'] = html_entity_decode( $data['category_name'], ENT_QUOTES, 'UTF-8' );
+    $products[ $product_id ]['price_fmt'] = $data['daily_offer'] ? $data['checkout_fmt'] : $data['price_fmt'];
+    $products[ $product_id ]['monthly_fmt'] = $data['daily_offer'] ? $data['price_fmt'] : '';
+    $daily_discount = $data['daily_offer'] ? max( 0, $data['sale_price'] - $data['checkout_price'] ) : 0;
+    $price_savings  = max( 0, $data['price'] - $data['checkout_price'] );
+    $total_savings  = $price_savings + max( 0, (int) $data['bonus_value'] );
+    $products[ $product_id ]['daily_discount_fmt'] = $daily_discount > 0 ? '- ' . digitalproduk_price( $daily_discount ) : '';
+    $products[ $product_id ]['savings_fmt'] = $total_savings > 0 ? digitalproduk_price( $total_savings ) : '';
     $products[ $product_id ]['title'] = html_entity_decode( $data['title'], ENT_QUOTES, 'UTF-8' );
     $products[ $product_id ]['cover'] = esc_url_raw( apply_filters( 'digitalproduk_checkout_product_cover', $data['cover'], $data ) );
     $products[ $product_id ]['ready'] = class_exists( 'DPM_Midtrans_Orders' )
         && DPM_Midtrans_Orders::has_fulfillment( $product_id )
-        && max( (int) get_post_meta( $product_id, '_sale_price', true ), (int) get_post_meta( $product_id, '_price', true ) ) > 0;
+        && $data['checkout_price'] > 0;
 }
 
 $product = $products[ $selected_id ] ?? null;
+$has_daily_offer = in_array( true, array_column( $products, 'daily_offer' ), true );
 $prefix  = wp_unique_id( 'dp-checkout-' );
 $heading = $attributes['heading'] ?? __( 'Checkout Pembayaran', 'digitalproduk-core' );
 $subheading = $attributes['subheading'] ?? __( 'Periksa pesanan dan isi data pembeli sebelum melanjutkan ke Midtrans.', 'digitalproduk-core' );
@@ -95,10 +104,25 @@ $wrapper = get_block_wrapper_attributes( [
                 <?php else : ?>
                     hidden
                 <?php endif; ?> alt="" width="80" height="68">
-                <div>
+                <div class="dp-summary-head-copy">
+                    <span class="dp-summary-category" <?php echo empty( $product['category_name'] ) ? 'hidden' : ''; ?>><?php echo esc_html( $product['category_name'] ?? '' ); ?></span>
                     <p class="dp-summary-title"><?php echo esc_html( $product['title'] ?? '' ); ?></p>
                     <p class="dp-summary-format"><?php echo esc_html( $product['file_format'] ?? '' ); ?></p>
                 </div>
+            </div>
+
+            <p class="dp-summary-excerpt" <?php echo empty( $product['excerpt'] ) ? 'hidden' : ''; ?>><?php echo esc_html( $product['excerpt'] ?? '' ); ?></p>
+
+            <div class="dp-summary-includes" <?php echo empty( $product['features'] ) ? 'hidden' : ''; ?>>
+                <h3 class="dp-summary-section-label"><?php esc_html_e( 'Yang Anda dapatkan', 'digitalproduk-core' ); ?></h3>
+                <ul class="dp-summary-features-list">
+                    <?php foreach ( (array) ( $product['features'] ?? [] ) as $feat ) : ?>
+                        <li>
+                            <?php echo digitalproduk_get_icon( 'check', 'dp-summary-check', 15 ); ?>
+                            <span><?php echo esc_html( $feat ); ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
             </div>
 
             <dl class="dp-summary-breakdown" <?php echo $product ? '' : 'hidden'; ?>>
@@ -106,11 +130,51 @@ $wrapper = get_block_wrapper_attributes( [
                     <dt><?php esc_html_e( 'Harga normal', 'digitalproduk-core' ); ?></dt>
                     <dd><del class="dp-summary-orig"><?php echo esc_html( $product['orig_fmt'] ?? '' ); ?></del></dd>
                 </div>
+                <div class="dp-breakdown-row dp-summary-monthly" <?php echo empty( $product['monthly_fmt'] ) ? 'hidden' : ''; ?>>
+                    <dt><?php esc_html_e( 'Promo bulan', 'digitalproduk-core' ); ?> <span data-dp-offer-month><?php echo esc_html( digitalproduk_offer_month() ); ?></span></dt>
+                    <dd class="dp-summary-monthly-value"><?php echo esc_html( $product['monthly_fmt'] ?? '' ); ?></dd>
+                </div>
+                <div class="dp-breakdown-row dp-summary-daily-discount" <?php echo empty( $product['daily_discount_fmt'] ) ? 'hidden' : ''; ?>>
+                    <dt><?php esc_html_e( 'Potongan checkout hari ini', 'digitalproduk-core' ); ?></dt>
+                    <dd class="dp-summary-daily-discount-value"><?php echo esc_html( $product['daily_discount_fmt'] ?? '' ); ?></dd>
+                </div>
+                <div class="dp-breakdown-row dp-summary-bonus" <?php echo empty( $product['bonus_fmt'] ) ? 'hidden' : ''; ?>>
+                    <dt><?php esc_html_e( 'Bonus gratis', 'digitalproduk-core' ); ?></dt>
+                    <dd><span><?php esc_html_e( 'Senilai', 'digitalproduk-core' ); ?></span> <span class="dp-summary-bonus-value"><?php echo esc_html( $product['bonus_fmt'] ?? '' ); ?></span></dd>
+                </div>
                 <div class="dp-breakdown-total-row">
-                    <dt><?php esc_html_e( 'Total pembayaran', 'digitalproduk-core' ); ?></dt>
+                    <div>
+                        <dt><?php esc_html_e( 'Total pembayaran', 'digitalproduk-core' ); ?></dt>
+                        <span class="dp-summary-savings" <?php echo empty( $product['savings_fmt'] ) ? 'hidden' : ''; ?>><?php esc_html_e( 'Hemat', 'digitalproduk-core' ); ?> <strong class="dp-summary-savings-value"><?php echo esc_html( $product['savings_fmt'] ?? '' ); ?></strong></span>
+                    </div>
                     <dd class="dp-breakdown-total"><?php echo esc_html( $product['price_fmt'] ?? '' ); ?></dd>
                 </div>
             </dl>
+            <?php if ( $has_daily_offer ) : ?>
+                <div class="dp-summary-clock" <?php echo empty( $product['daily_offer'] ) ? 'hidden' : ''; ?>>
+                    <span class="dp-summary-clock-label"><?php esc_html_e( 'Batas promo harian (reset 00.00 WIB)', 'digitalproduk-core' ); ?></span>
+                    <?php digitalproduk_render_offer_clock(); ?>
+                </div>
+            <?php endif; ?>
+
+            <div class="dp-summary-delivery" <?php echo $product ? '' : 'hidden'; ?>>
+                <h3 class="dp-summary-section-label"><?php esc_html_e( 'Rincian akses & pembayaran', 'digitalproduk-core' ); ?></h3>
+                <ul class="dp-summary-delivery-list">
+                    <li>
+                        <?php echo digitalproduk_get_icon( 'download', 'dp-summary-meta-ico', 15 ); ?>
+                        <span><?php esc_html_e( 'Akses file otomatis langsung terbuka setelah pembayaran terverifikasi.', 'digitalproduk-core' ); ?></span>
+                    </li>
+                    <li>
+                        <?php echo digitalproduk_get_icon( 'shield-check', 'dp-summary-meta-ico', 15 ); ?>
+                        <span><?php esc_html_e( 'Sekali bayar tanpa langganan, boleh untuk tim internal & proyek klien.', 'digitalproduk-core' ); ?></span>
+                    </li>
+                    <li>
+                        <?php echo digitalproduk_get_icon( 'package', 'dp-summary-meta-ico', 15 ); ?>
+                        <span><?php esc_html_e( 'Mendukung QRIS (GoPay, OVO, ShopeePay, DANA) & Virtual Account.', 'digitalproduk-core' ); ?></span>
+                    </li>
+                </ul>
+                <p class="dp-summary-access-note" <?php echo empty( $product['access_note'] ) ? 'hidden' : ''; ?>><?php echo esc_html( $product['access_note'] ?? '' ); ?></p>
+            </div>
         </section>
 
         <section class="dp-checkout-card" aria-labelledby="<?php echo esc_attr( $prefix . '-buyer' ); ?>">

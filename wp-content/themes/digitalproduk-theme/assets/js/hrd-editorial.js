@@ -9,7 +9,6 @@
   const activeCounters = new Set();
   const formatCount = new Intl.NumberFormat('id-ID');
   const ease = 'cubic-bezier(.16,1,.3,1)';
-  let finishTyping = null;
   let finishStatementTyping = null;
 
   function animate(element, frames, options) {
@@ -19,55 +18,6 @@
     motion.finished.then(() => activeAnimations.delete(motion), () => activeAnimations.delete(motion));
   }
 
-  const folderCatalog = [
-    [
-      {title: 'Panduan Rekrutmen', format: 'PDF', accent: 'lime', shape: 'pipeline'},
-      {title: 'Alur Onboarding', format: 'PDF', accent: 'cyan', shape: 'steps'},
-      {title: 'Perangkat Legal HR', format: 'DOCX', accent: 'sky', shape: 'shield'},
-      {title: '65 SOP HRD & GA', format: 'DOCX', accent: 'lime', shape: 'matrix'},
-      {title: 'Skema Remunerasi', format: 'XLSX', accent: 'cyan', shape: 'bars'},
-      {title: 'Workbook Excel HR', format: 'XLSX', accent: 'sky', shape: 'grid'},
-    ],
-    [
-      {title: 'Prompt Job Desc', format: 'DOCX', accent: 'cyan', shape: 'prompt'},
-      {title: 'Bank Soal Interview', format: 'PDF', accent: 'lime', shape: 'cards'},
-      {title: 'Prompt KPI Jabatan', format: 'MD', accent: 'sky', shape: 'gauge'},
-      {title: 'Evaluasi Kinerja', format: 'DOCX', accent: 'cyan', shape: 'steps'},
-      {title: 'Drafting Kebijakan', format: 'MD', accent: 'lime', shape: 'pipeline'},
-      {title: 'Review Kontrak Kerja', format: 'PDF', accent: 'sky', shape: 'shield'},
-    ],
-    [
-      {title: 'Form Perencanaan SDM', format: 'DOCX', accent: 'lime', shape: 'grid'},
-      {title: 'Form Wawancara Kerja', format: 'DOCX', accent: 'cyan', shape: 'cards'},
-      {title: 'Evaluasi Probation', format: 'XLSX', accent: 'sky', shape: 'steps'},
-      {title: 'Matriks Pelatihan', format: 'XLSX', accent: 'lime', shape: 'matrix'},
-      {title: 'Struktur & Grading Gaji', format: 'XLSX', accent: 'cyan', shape: 'bars'},
-      {title: 'Employee System + Video', format: 'VIDEO', accent: 'sky', shape: 'video'},
-    ],
-    [
-      {title: '13 Kamus KPI Jabatan', format: 'XLSX', accent: 'sky', shape: 'gauge'},
-      {title: '259 SOP 18 Divisi', format: 'DOCX', accent: 'lime', shape: 'layers'},
-      {title: 'Slip Gaji Otomatis', format: 'XLSX', accent: 'cyan', shape: 'bars'},
-      {title: 'Kontrak PKWT / PKWTT', format: 'DOCX', accent: 'lime', shape: 'shield'},
-      {title: 'Dashboard Penjualan', format: 'XLSX', accent: 'cyan', shape: 'pipeline'},
-      {title: 'Slide Presentasi HR', format: 'PPTX', accent: 'sky', shape: 'cards'},
-    ],
-  ];
-
-  const shapeSvg = {
-    bars: '<svg viewBox="0 0 120 48" fill="none"><rect x="10" y="28" width="12" height="14" rx="3" fill="currentColor" opacity="0.28"/><rect x="28" y="20" width="12" height="22" rx="3" fill="currentColor" opacity="0.48"/><rect x="46" y="12" width="12" height="30" rx="3" fill="currentColor" opacity="0.72"/><rect x="64" y="6" width="12" height="36" rx="3" fill="currentColor"/><rect x="82" y="16" width="12" height="26" rx="3" fill="currentColor" opacity="0.58"/><rect x="100" y="24" width="12" height="18" rx="3" fill="currentColor" opacity="0.34"/></svg>',
-    matrix: '<svg viewBox="0 0 120 48" fill="none"><circle cx="24" cy="12" r="5" fill="currentColor"/><circle cx="42" cy="12" r="5" fill="currentColor" opacity="0.3"/><circle cx="60" cy="12" r="5" fill="currentColor"/><circle cx="78" cy="12" r="5" fill="currentColor"/><circle cx="96" cy="12" r="5" fill="currentColor" opacity="0.3"/><circle cx="24" cy="26" r="5" fill="currentColor" opacity="0.3"/><circle cx="42" cy="26" r="5" fill="currentColor"/><circle cx="60" cy="26" r="5" fill="currentColor" opacity="0.6"/><circle cx="78" cy="26" r="5" fill="currentColor" opacity="0.3"/><circle cx="96" cy="26" r="5" fill="currentColor"/><circle cx="24" cy="40" r="5" fill="currentColor"/><circle cx="42" cy="40" r="5" fill="currentColor"/><circle cx="60" cy="40" r="5" fill="currentColor" opacity="0.3"/><circle cx="78" cy="40" r="5" fill="currentColor"/><circle cx="96" cy="40" r="5" fill="currentColor" opacity="0.7"/></svg>',
-    shield: '<svg viewBox="0 0 120 48" fill="none"><rect x="14" y="8" width="48" height="32" rx="5" fill="currentColor" opacity="0.16"/><path d="M22 18h26M22 25h18M22 32h22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M86 8l14 5.5v10c0 8-5.6 14.5-14 17.5-8.4-3-14-9.5-14-17.5v-10L86 8z" fill="currentColor" opacity="0.2" stroke="currentColor" stroke-width="2.2"/><path d="M80 24l4.2 4.2 8-8.2" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    steps: '<svg viewBox="0 0 120 48" fill="none"><path d="M18 24h84" stroke="currentColor" stroke-width="2.4" stroke-dasharray="4 4" opacity="0.45"/><circle cx="20" cy="24" r="9" fill="currentColor" opacity="0.22" stroke="currentColor" stroke-width="2.2"/><circle cx="60" cy="24" r="9" fill="currentColor" opacity="0.35" stroke="currentColor" stroke-width="2.2"/><circle cx="100" cy="24" r="9" fill="currentColor" stroke="currentColor" stroke-width="2.2"/><path d="M17 24l2.2 2.2 4.2-4.2M57 24l2.2 2.2 4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    grid: '<svg viewBox="0 0 120 48" fill="none"><rect x="12" y="6" width="96" height="36" rx="6" fill="currentColor" fill-opacity="0.14" stroke="currentColor" stroke-width="1.8" stroke-opacity="0.4"/><path d="M12 18h96M12 30h96M44 6v36M76 6v36" stroke="currentColor" stroke-width="1.8" opacity="0.45"/><rect x="48" y="21" width="24" height="6" rx="2" fill="currentColor"/><rect x="80" y="9" width="24" height="6" rx="2" fill="currentColor" opacity="0.7"/></svg>',
-    pipeline: '<svg viewBox="0 0 120 48" fill="none"><rect x="10" y="10" width="28" height="28" rx="6" fill="currentColor" opacity="0.22"/><rect x="46" y="6" width="28" height="36" rx="6" fill="currentColor" opacity="0.45"/><rect x="82" y="12" width="28" height="24" rx="6" fill="currentColor"/><path d="M16 20h16M52 16h16M52 24h12" stroke="#101b24" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    prompt: '<svg viewBox="0 0 120 48" fill="none"><rect x="10" y="7" width="100" height="34" rx="8" fill="currentColor" opacity="0.16" stroke="currentColor" stroke-width="1.8"/><path d="M22 19h44M22 29h68" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><rect x="74" y="15" width="26" height="8" rx="4" fill="currentColor"/></svg>',
-    cards: '<svg viewBox="0 0 120 48" fill="none"><rect x="14" y="12" width="38" height="28" rx="5" transform="rotate(-6 14 12)" fill="currentColor" opacity="0.25"/><rect x="42" y="8" width="40" height="30" rx="5" fill="currentColor" opacity="0.45"/><rect x="66" y="10" width="38" height="28" rx="5" transform="rotate(6 66 10)" fill="currentColor"/><path d="M74 20h18M74 27h12" stroke="#101b24" stroke-width="2.2" stroke-linecap="round"/></svg>',
-    gauge: '<svg viewBox="0 0 120 48" fill="none"><path d="M28 38a32 32 0 0 1 64 0" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity="0.22"/><path d="M28 38a32 32 0 0 1 48-27" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="36" r="5" fill="currentColor"/><path d="M60 36l14-14" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>',
-    video: '<svg viewBox="0 0 120 48" fill="none"><rect x="16" y="7" width="88" height="34" rx="7" fill="currentColor" opacity="0.18" stroke="currentColor" stroke-width="2"/><circle cx="60" cy="24" r="10" fill="currentColor"/><path d="M57 19.5l8 4.5-8 4.5v-9z" fill="#101b24"/></svg>',
-    layers: '<svg viewBox="0 0 120 48" fill="none"><rect x="26" y="6" width="68" height="14" rx="4" fill="currentColor" opacity="0.28"/><rect x="20" y="16" width="80" height="14" rx="4" fill="currentColor" opacity="0.52"/><rect x="14" y="26" width="92" height="16" rx="4" fill="currentColor"/><path d="M24 34h36" stroke="#101b24" stroke-width="2.4" stroke-linecap="round"/></svg>',
-  };
-
   function revealFolderCards(deck) {
     deck.querySelectorAll('.folder-card').forEach((card, index) => {
       const delay = index * 45;
@@ -76,82 +26,6 @@
       animate(card.querySelector('.folder-card-peek'), [{translate: '0 5px'}, {translate: 'none'}],
         {duration: 420, delay, easing: ease, fill: 'backwards'});
     });
-  }
-
-  function setupIndex() {
-    const folderDeck = find('#dp-folder-deck');
-    const folderStage = find('#dp-folder-stage');
-    const folderButtons = all('.folder-card');
-    const panels = all('.index-detail');
-    const itemsGrid = find('#dp-folder-items');
-    const backBtn = find('#dp-folder-back');
-    const breadcrumb = find('#dp-folder-breadcrumb');
-    if (!folderDeck || !folderStage || !itemsGrid || !backBtn || !breadcrumb
-      || folderButtons.length !== folderCatalog.length || panels.length !== folderCatalog.length) return;
-
-    let current = 0;
-
-    function showFolder(index, interactive = false) {
-      current = index;
-      panels.forEach((panel, position) => {
-        panel.hidden = position !== index;
-      });
-      breadcrumb.textContent = 'Google Drive / ' + panels[index].querySelector('.index-panel-title').textContent;
-
-      const cards = folderCatalog[index].map((item) => {
-        const card = document.createElement('li');
-        card.className = 'folder-item-card';
-        card.dataset.accent = item.accent;
-
-        const visual = document.createElement('span');
-        visual.className = 'folder-item-visual';
-        visual.setAttribute('aria-hidden', 'true');
-        visual.innerHTML = shapeSvg[item.shape];
-
-        const title = document.createElement('strong');
-        title.className = 'folder-item-title';
-        title.textContent = item.title;
-
-        const format = document.createElement('span');
-        format.className = 'folder-item-format';
-        format.textContent = item.format;
-
-        card.append(visual, title, format);
-        return card;
-      });
-
-      itemsGrid.replaceChildren(...cards);
-      folderDeck.hidden = true;
-      folderStage.hidden = false;
-      if (!interactive) return;
-
-      backBtn.focus();
-      cards.forEach((card, position) => {
-        animate(card, [{opacity: 0.35, translate: '0 9px'}, {opacity: 1, translate: 'none'}],
-          {duration: 320, delay: position * 35, easing: ease, fill: 'backwards'});
-      });
-    }
-
-    function closeFolder() {
-      folderStage.hidden = true;
-      folderDeck.hidden = false;
-      folderButtons[current].focus();
-      revealFolderCards(folderDeck);
-    }
-
-    folderButtons.forEach((button, index) => {
-      button.addEventListener('click', () => showFolder(index, true));
-    });
-    backBtn.addEventListener('click', closeFolder);
-    folderStage.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        closeFolder();
-      }
-    });
-
-    const deepLink = panels.findIndex((panel) => '#' + panel.id === window.location.hash);
-    if (deepLink >= 0) showFolder(deepLink);
   }
 
   function insertAfterText(line, phrase, decoration) {
@@ -223,7 +97,7 @@
       '.dp-hrd-footer .footer-labels li',
       '.dp-hrd .offer-card-header > span',
       '.dp-hrd .proof-savings-note > p',
-      '.dp-hrd .offer-bonus-price',
+      '.dp-hrd .offer-bonus-free',
     ].join(', '));
 
     labels.forEach((target) => {
@@ -346,51 +220,6 @@
       });
       button.addEventListener('pointerleave', () => button.removeAttribute('data-preview-dismissed'));
     });
-  }
-
-  function typeTitle(title) {
-    if (reduced.matches || !title.textContent.trim()) return;
-    const original = document.createElement('span');
-    const preview = document.createElement('span');
-    const written = document.createElement('span');
-    const remaining = document.createElement('span');
-    original.className = 'proof-title-text';
-    preview.className = 'proof-typing-preview';
-    preview.setAttribute('aria-hidden', 'true');
-    written.className = 'proof-typing-written';
-    remaining.className = 'proof-typing-remaining';
-
-    const characters = Array.from(title.textContent.trim());
-    original.append(...title.childNodes);
-    remaining.textContent = characters.join('');
-    preview.append(written, remaining);
-    title.append(original, preview);
-    title.classList.add('is-typing');
-    let frame = 0;
-    let visible = 0;
-    const start = performance.now();
-
-    finishTyping = () => {
-      cancelAnimationFrame(frame);
-      title.classList.remove('is-typing');
-      title.replaceChildren(...original.childNodes);
-      finishTyping = null;
-    };
-
-    function tick(now) {
-      const count = Math.min(characters.length, Math.floor((now - start) / 2100 * characters.length));
-      if (count === characters.length) {
-        finishTyping();
-        return;
-      }
-      if (count !== visible) {
-        visible = count;
-        written.textContent = characters.slice(0, count).join('');
-        remaining.textContent = characters.slice(count).join('');
-      }
-      frame = requestAnimationFrame(tick);
-    }
-    frame = requestAnimationFrame(tick);
   }
 
   function typeRichStatement(statement) {
@@ -542,7 +371,7 @@
         {opacity: .78, translate: '0 0.12em'}, {opacity: 1, translate: 'none'},
       ], {duration: 420, easing: ease})],
       [find('.offer-comparison'), (target) => animate(target.querySelector('.offer-price-strike'), [{scale: '.08 1'}, {scale: '1 1'}], {duration: 450, easing: ease})],
-      [find('.dp-proof-title'), typeTitle],
+      [find('.dp-proof-title'), (target) => window.digitalprodukTypeTitle?.(target, reduced)],
       [find('.proof-card-caption strong'), countUp],
       [find('.proof-dots'), (target) => [...target.querySelectorAll('[data-lit]')].forEach((dot, i) =>
         animate(dot, [{opacity: .4, scale: .35}, {opacity: 1, scale: 1}], {duration: 300, delay: i * 40, easing: ease, fill: 'backwards'}))],
@@ -564,7 +393,6 @@
     effects.forEach((_, target) => { if (target) observer.observe(target); });
   }
 
-  setupIndex();
   setupHero();
   setupHoverLabels();
   setupProofPhotos();
@@ -573,7 +401,6 @@
     if (!event.matches) return;
     activeAnimations.forEach((animation) => animation.cancel());
     activeCounters.forEach((finish) => finish());
-    finishTyping?.();
     finishStatementTyping?.();
   });
 })();

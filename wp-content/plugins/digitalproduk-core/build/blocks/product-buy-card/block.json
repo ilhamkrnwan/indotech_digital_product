@@ -39,6 +39,10 @@
       "type": "string",
       "default": ""
     },
+    "editorialBonusDescription": {
+      "type": "string",
+      "default": ""
+    },
     "ctaLabel": {
       "type": "string",
       "default": "Beli Sekarang"

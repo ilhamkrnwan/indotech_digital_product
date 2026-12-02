@@ -144,6 +144,42 @@ if ( ! function_exists( 'digitalproduk_get_product_cover' ) ) {
     }
 }
 
+/**
+ * Resolve catalog and checkout prices from product metadata in integer rupiah.
+ */
+function digitalproduk_get_product_prices( $product_id ) {
+    $regular = max( 0, (int) get_post_meta( $product_id, '_price', true ) );
+    $sale    = max( 0, (int) get_post_meta( $product_id, '_sale_price', true ) );
+    $catalog = $sale ?: $regular;
+    $daily   = (int) get_post_meta( $product_id, '_checkout_price', true );
+    $has_daily_offer = $daily > 0 && $daily < $catalog;
+
+    return [
+        'regular'  => $regular,
+        'catalog'  => $catalog,
+        'checkout' => $has_daily_offer ? $daily : $catalog,
+        'daily'    => $has_daily_offer,
+        'bonus'    => $has_daily_offer ? max( 0, (int) get_post_meta( $product_id, '_checkout_bonus_value', true ) ) : 0,
+    ];
+}
+
+function digitalproduk_offer_month() {
+    $months = [ 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember' ];
+    $now = new DateTimeImmutable( 'now', new DateTimeZone( 'Asia/Jakarta' ) );
+    return $months[ (int) $now->format( 'n' ) - 1 ];
+}
+
+function digitalproduk_render_offer_clock( $compact = false ) {
+    $asset = 'assets/js/offer-clock.js';
+    wp_enqueue_script( 'digitalproduk-offer-clock', DP_CORE_URL . $asset, [], filemtime( DP_CORE_PATH . $asset ), true );
+    ?>
+    <p class="<?php echo esc_attr( $compact ? 'dp-offer-clock dp-offer-clock--compact' : 'dp-offer-clock' ); ?>">
+        <span class="screen-reader-text"><?php esc_html_e( 'Sisa waktu promo checkout', 'digitalproduk-core' ); ?></span>
+        <time class="dp-offer-countdown" data-dp-offer-countdown role="timer" hidden></time>
+    </p>
+    <?php
+}
+
 if ( ! function_exists( 'digitalproduk_get_product_data' ) ) {
     /**
      * Normalized Digital Product payload for blocks and checkout.
@@ -154,9 +190,9 @@ if ( ! function_exists( 'digitalproduk_get_product_data' ) ) {
             return null;
         }
 
-        $price         = (int) ( get_post_meta( $post->ID, '_price', true ) ?: 199000 );
-        $sale_raw      = get_post_meta( $post->ID, '_sale_price', true );
-        $sale_price    = ( $sale_raw !== '' && (int) $sale_raw > 0 ) ? (int) $sale_raw : $price;
+        $pricing       = digitalproduk_get_product_prices( $post->ID );
+        $price         = $pricing['regular'] ?: 199000;
+        $sale_price    = $pricing['catalog'] ?: $price;
         $file_format   = get_post_meta( $post->ID, '_file_format', true ) ?: 'ZIP / Google Drive';
         $features_meta = get_post_meta( $post->ID, '_features', true );
 
@@ -184,7 +220,13 @@ if ( ! function_exists( 'digitalproduk_get_product_data' ) ) {
             'sale_price'    => $sale_price,
             'price_fmt'     => digitalproduk_price( $sale_price ),
             'orig_fmt'      => ( $price > $sale_price ) ? digitalproduk_price( $price ) : '',
+            'checkout_price'=> $pricing['checkout'],
+            'checkout_fmt'  => digitalproduk_price( $pricing['checkout'] ),
+            'daily_offer'   => $pricing['daily'],
+            'bonus_value'   => $pricing['bonus'],
+            'bonus_fmt'     => $pricing['bonus'] ? digitalproduk_price( $pricing['bonus'] ) : '',
             'file_format'   => $file_format,
+            'access_note'   => trim( (string) get_post_meta( $post->ID, '_access_note', true ) ),
             'features'      => $features,
             'cover'         => digitalproduk_get_product_cover( $post->ID ),
             'category_name' => $term ? $term->name : 'Produk Digital',

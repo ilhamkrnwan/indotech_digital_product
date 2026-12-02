@@ -4,6 +4,24 @@
  * Slug: digitalproduk/cta-catalog
  * Categories: digitalproduk-storefront
  */
+if ( is_front_page() ) :
+    ?>
+    <!-- wp:html -->
+    <section class="dp-home-cta" aria-labelledby="dp-home-cta-title">
+        <div class="editorial-shell">
+            <div class="dp-home-cta-inner">
+                <div>
+                    <h2 id="dp-home-cta-title">Apa yang ingin kamu kerjakan berikutnya?</h2>
+                    <p>Lihat pratinjau dan isi paket sebelum memilih aset untuk proyekmu.</p>
+                </div>
+                <a href="<?php echo esc_url( get_post_type_archive_link( 'digital_product' ) ?: home_url( '/produk/' ) ); ?>">Buka semua produk</a>
+            </div>
+        </div>
+    </section>
+    <!-- /wp:html -->
+    <?php
+    return;
+endif;
 ?>
 <!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"0rem","bottom":"4.5rem"}}},"layout":{"type":"constrained"}} -->
 <div class="wp-block-group alignfull" style="padding-top:0rem;padding-bottom:4.5rem">

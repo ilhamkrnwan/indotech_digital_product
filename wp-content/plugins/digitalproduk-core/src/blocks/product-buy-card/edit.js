@@ -5,7 +5,7 @@ import { useEntityRecords } from '@wordpress/core-data';
 import ServerSideRender from '@wordpress/server-side-render';
 
 export default function Edit({ attributes, setAttributes }) {
-    const { productId, productSlug, presentation, editorialTitle, ctaLabel, ctaAction, scrollTarget, showWhatsApp, whatsAppNumber, showBadge, badgeText } = attributes;
+    const { productId, productSlug, presentation, editorialTitle, editorialBonusDescription, ctaLabel, ctaAction, scrollTarget, showWhatsApp, whatsAppNumber, showBadge, badgeText } = attributes;
     const { records } = useEntityRecords('postType', 'digital_product', { per_page: -1, status: 'publish' });
 
     const productOptions = [
@@ -41,11 +41,18 @@ export default function Edit({ attributes, setAttributes }) {
                         onChange={(value) => setAttributes({ presentation: value })}
                     />
                     {presentation === 'editorial' && (
-                        <TextControl
-                            label={__('Judul kartu (opsional)', 'digitalproduk-core')}
-                            value={editorialTitle}
-                            onChange={(value) => setAttributes({ editorialTitle: value })}
-                        />
+                        <>
+                            <TextControl
+                                label={__('Judul kartu (opsional)', 'digitalproduk-core')}
+                                value={editorialTitle}
+                                onChange={(value) => setAttributes({ editorialTitle: value })}
+                            />
+                            <TextControl
+                                label={__('Isi bonus checkout (opsional)', 'digitalproduk-core')}
+                                value={editorialBonusDescription}
+                                onChange={(value) => setAttributes({ editorialBonusDescription: value })}
+                            />
+                        </>
                     )}
                     <TextControl
                         label={__('Teks Tombol CTA', 'digitalproduk-core')}

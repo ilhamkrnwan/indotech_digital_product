@@ -1,27 +1,28 @@
 <!-- wp:template-part {"slug":"header","tagName":"header"} /-->
 
-<!-- wp:group {"tagName":"main","layout":{"type":"default"}} -->
-<main class="wp-block-group">
-	<!-- wp:group {"align":"full","style":{"color":{"gradient":"var(--wp--preset--gradient--hero-navy)"},"spacing":{"padding":{"top":"3.5rem","bottom":"3.5rem"}}},"textColor":"surface","layout":{"type":"constrained"}} -->
-	<div class="wp-block-group alignfull has-surface-color has-text-color has-background" style="background:var(--wp--preset--gradient--hero-navy);padding-top:3.5rem;padding-bottom:3.5rem">
-		<!-- wp:heading {"level":1,"align":"wide","textAlign":"center","textColor":"surface","fontSize":"xx-large"} -->
-		<h1 class="wp-block-heading alignwide has-text-align-center has-surface-color has-text-color has-xx-large-font-size">Semua Produk Digital</h1>
+<!-- wp:group {"tagName":"main","className":"dp-editorial-page","layout":{"type":"default"}} -->
+<main class="wp-block-group dp-editorial-page">
+	<!-- wp:group {"tagName":"section","className":"editorial-hero dp-page-hero","layout":{"type":"constrained"}} -->
+	<section class="wp-block-group editorial-hero dp-page-hero">
+		<!-- wp:heading {"level":1} -->
+		<h1 class="wp-block-heading">Katalog produk digital</h1>
 		<!-- /wp:heading -->
-		<!-- wp:paragraph {"align":"center","style":{"color":{"text":"#cbd5e1"}}} -->
-		<p class="has-text-align-center has-text-color" style="color:#cbd5e1">Starterpack HRD, source code web app, template Figma, dan workspace Notion dalam satu katalog.</p>
+		<!-- wp:paragraph -->
+		<p>Lihat isi paket dan format file sebelum memilih produk.</p>
 		<!-- /wp:paragraph -->
-	</div>
+	</section>
 	<!-- /wp:group -->
 
-	<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"3rem","bottom":"4rem"}}},"layout":{"type":"constrained"}} -->
-	<div class="wp-block-group alignfull" style="padding-top:3rem;padding-bottom:4rem">
-		<!-- wp:digitalproduk/product-grid {"align":"wide","columns":3,"useMainQuery":true,"showFilter":true,"showSearch":true} /-->
-	</div>
+	<!-- wp:group {"tagName":"section","className":"dp-page-catalog dp-catalog-view","layout":{"type":"default"}} -->
+	<section class="wp-block-group dp-page-catalog dp-catalog-view" aria-label="Produk yang tersedia">
+		<!-- wp:group {"className":"editorial-shell","layout":{"type":"default"}} -->
+		<div class="wp-block-group editorial-shell">
+			<!-- wp:digitalproduk/product-grid {"columns":3,"useMainQuery":true,"showFilter":true} /-->
+		</div>
+		<!-- /wp:group -->
+	</section>
 	<!-- /wp:group -->
-
-	<!-- wp:pattern {"slug":"digitalproduk/purchase-steps"} /-->
-	<!-- wp:pattern {"slug":"digitalproduk/faq-storefront"} /-->
 </main>
 <!-- /wp:group -->
 
-<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->
+<!-- wp:template-part {"slug":"footer-hrd-editorial","tagName":"footer"} /-->

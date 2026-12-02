@@ -59,5 +59,13 @@
 		<!-- /wp:column -->
 	</div>
 	<!-- /wp:columns -->
+	<?php
+	$order_page = is_front_page() ? get_page_by_path( 'thank-you' ) : null;
+	if ( $order_page && 'publish' === $order_page->post_status ) :
+		?>
+		<!-- wp:html -->
+		<p class="dp-home-order-link">Sudah melakukan pembayaran? <a href="<?php echo esc_url( get_permalink( $order_page ) ); ?>">Cek pesanan</a></p>
+		<!-- /wp:html -->
+	<?php endif; ?>
 </div>
 <!-- /wp:group -->

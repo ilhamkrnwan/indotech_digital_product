@@ -4,7 +4,7 @@ Theme URI: https://indotechnology.co.id/
 Author: Indotechnology
 Author URI: https://indotechnology.co.id/
 Description: Gutenberg Block Theme (Full Site Editing) untuk katalog aset digital dan landing page iklan berkonversi tinggi.
-Version: 2.0.0
+Version: 2.0.1
 Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
@@ -101,6 +101,140 @@ label[for] {
     background: rgba(255, 255, 255, 0.96);
     backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--wp--preset--color--border);
+}
+
+.dp-header-sticky .dp-storefront-header-row {
+    gap: clamp(0.5rem, 1.4vw, 1.5rem);
+}
+
+.dp-header-sticky .dp-storefront-header-actions {
+    gap: 0.6rem;
+}
+
+.dp-navbar-search {
+    position: relative;
+    flex: none;
+}
+
+.dp-navbar-search > summary {
+    display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    box-sizing: border-box;
+    padding-inline: 0.7rem;
+    border: 1px solid #a4b3bf;
+    border-radius: 999px;
+    background: #fff;
+    color: #0b1727;
+    font-size: 0.875rem;
+    font-weight: 750;
+    list-style: none;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.dp-navbar-search > summary::-webkit-details-marker {
+    display: none;
+}
+
+.dp-navbar-search:is(:hover, [open]) > summary {
+    background: #e9f5fd;
+}
+
+.dp-navbar-search form {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: calc(100% + 0.6rem);
+    inset-inline-end: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    width: min(22rem, calc(100vw - 2.6rem));
+    gap: 0.5rem;
+    box-sizing: border-box;
+    padding: 0.65rem;
+    border: 1px solid #a4b3bf;
+    border-radius: 0.95rem;
+    background: #fff;
+    box-shadow: 0 10px 26px rgb(11 23 39 / 15%);
+}
+
+.dp-navbar-search:not([open]) > form {
+    display: none;
+}
+
+.dp-navbar-search :is(input, button) {
+    min-height: 44px;
+    padding-inline: 0.65rem;
+    border: 1px solid #899bab;
+    border-radius: 0.6rem;
+    font: inherit;
+    font-size: 0.875rem;
+}
+
+.dp-navbar-search input {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    background: #fff;
+    color: #0b1727;
+}
+
+.dp-navbar-search button {
+    border-color: #101b24;
+    background: #101b24;
+    color: #fff;
+    font-weight: 750;
+    cursor: pointer;
+}
+
+.dp-navbar-search :is(summary, input, button):focus-visible {
+    outline: 2px solid #0057e0;
+    outline-offset: 2px;
+}
+
+.dp-catalog-search-caption {
+    margin: 0 0 1rem;
+}
+
+.dp-catalog-search-caption a {
+    display: inline-block;
+    margin-inline-start: 0.55rem;
+    text-underline-offset: 0.2em;
+}
+
+@media (max-width: 1080px) {
+    .dp-storefront-header-actions > .wp-block-buttons,
+    .dp-storefront-header-row .wp-block-navigation__responsive-container:not(.is-menu-open),
+    .dp-navbar-search > summary span {
+        display: none;
+    }
+
+    .dp-storefront-header-row .wp-block-navigation {
+        margin-inline-start: auto;
+    }
+
+    .dp-storefront-header-row .wp-block-navigation__responsive-container-open:not(.always-shown) {
+        display: grid;
+        min-width: 44px;
+        min-height: 44px;
+        place-items: center;
+    }
+
+    .dp-storefront-header-row .dp-site-brand {
+        max-width: min(10rem, 47vw);
+    }
+
+    .dp-storefront-header-row .dp-site-brand img {
+        width: 100%;
+    }
+
+    .dp-navbar-search > summary {
+        width: 44px;
+        padding-inline: 0;
+    }
 }
 
 /* Landing Hero Deliverables Row */

@@ -78,6 +78,8 @@ class DP_Core_Product_CPT {
         $meta_fields = [
             '_price'       => [ 'type' => 'integer', 'default' => 0 ],
             '_sale_price'  => [ 'type' => 'integer', 'default' => 0 ],
+            '_checkout_price'       => [ 'type' => 'integer', 'default' => 0 ],
+            '_checkout_bonus_value' => [ 'type' => 'integer', 'default' => 0 ],
             '_download_url'=> [ 'type' => 'string', 'default' => '' ],
             '_file_format' => [ 'type' => 'string', 'default' => 'ZIP Archive / Google Drive' ],
             '_access_note' => [ 'type' => 'string', 'default' => '' ],
@@ -89,7 +91,7 @@ class DP_Core_Product_CPT {
                 'type'          => $schema['type'],
                 'single'        => true,
                 'default'       => $schema['default'],
-                'show_in_rest'  => $key !== '_download_url', // Never leak raw download link to public REST API
+                'show_in_rest'  => ! in_array( $key, [ '_download_url', '_checkout_price', '_checkout_bonus_value' ], true ),
                 'auth_callback' => function() {
                     return current_user_can( 'edit_posts' );
                 },
@@ -135,7 +137,21 @@ class DP_Core_Product_CPT {
                 <th scope="row"><label for="dp_sale_price">Harga Jual / Promo (Rp)</label></th>
                 <td>
                     <input type="number" min="0" step="1000" name="_sale_price" id="dp_sale_price" value="<?php echo esc_attr( $sale_price ); ?>" class="regular-text" placeholder="149000" />
-                    <p class="description">Nominal yang ditagihkan ke Midtrans. Kosongkan jika sama dengan Harga Normal.</p>
+                    <p class="description">Harga promo di katalog. Kosongkan jika sama dengan harga normal.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="dp_checkout_price">Harga Checkout Harian (Rp)</label></th>
+                <td>
+                    <input type="number" min="0" step="1" name="_checkout_price" id="dp_checkout_price" value="<?php echo esc_attr( get_post_meta( $post->ID, '_checkout_price', true ) ); ?>" class="regular-text" />
+                    <p class="description">Aktif jika lebih rendah dari harga katalog. Periode promo diperbarui setiap tengah malam WIB.</p>
+                </td>
+            </tr>
+            <tr>
+                <th scope="row"><label for="dp_checkout_bonus_value">Nilai Bonus Checkout (Rp)</label></th>
+                <td>
+                    <input type="number" min="0" step="1" name="_checkout_bonus_value" id="dp_checkout_bonus_value" value="<?php echo esc_attr( get_post_meta( $post->ID, '_checkout_bonus_value', true ) ); ?>" class="regular-text" />
+                    <p class="description">Nilai bonus yang disertakan gratis dalam paket ketika promo checkout aktif.</p>
                 </td>
             </tr>
             <tr>
@@ -194,6 +210,12 @@ class DP_Core_Product_CPT {
         }
         if ( isset( $_POST['_sale_price'] ) ) {
             update_post_meta( $post_id, '_sale_price', absint( wp_unslash( $_POST['_sale_price'] ) ) );
+        }
+        foreach ( [ '_checkout_price', '_checkout_bonus_value' ] as $field ) {
+            $value = $_POST[ $field ] ?? null;
+            if ( is_string( $value ) && ( '' === $value || ctype_digit( $value ) ) ) {
+                update_post_meta( $post_id, $field, (int) $value );
+            }
         }
         if ( isset( $_POST['_features'] ) ) {
             update_post_meta( $post_id, '_features', sanitize_textarea_field( wp_unslash( $_POST['_features'] ) ) );

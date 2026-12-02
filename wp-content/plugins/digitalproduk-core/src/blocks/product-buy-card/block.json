@@ -23,6 +23,7 @@
     "productSlug": { "type": "string", "default": "" },
     "presentation": { "type": "string", "enum": [ "default", "editorial" ], "default": "default" },
     "editorialTitle": { "type": "string", "default": "" },
+    "editorialBonusDescription": { "type": "string", "default": "" },
     "ctaLabel": {
       "type": "string",
       "default": "Beli Sekarang"

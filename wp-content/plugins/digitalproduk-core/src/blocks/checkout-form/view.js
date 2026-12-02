@@ -32,16 +32,64 @@ function initCheckout(wrapper) {
         query('.dp-summary-placeholder').hidden = true;
         query('.dp-summary-card').hidden = false;
         query('.dp-summary-breakdown').hidden = false;
+        const delivery = query('.dp-summary-delivery');
+        if (delivery) delivery.hidden = false;
         query('.dp-summary-normal').hidden = !product.orig_fmt;
+        query('.dp-summary-monthly').hidden = !product.monthly_fmt;
+        const dailyDiscountRow = query('.dp-summary-daily-discount');
+        if (dailyDiscountRow) dailyDiscountRow.hidden = !product.daily_discount_fmt;
+        query('.dp-summary-bonus').hidden = !product.bonus_fmt;
+        const savingsBadge = query('.dp-summary-savings');
+        if (savingsBadge) savingsBadge.hidden = !product.savings_fmt;
+        const clock = query('.dp-summary-clock');
+        if (clock) clock.hidden = !product.daily_offer;
 
         const image = query('.dp-summary-img');
         image.hidden = !product.cover;
         if (product.cover) image.src = product.cover;
         else image.removeAttribute('src');
 
+        const category = query('.dp-summary-category');
+        if (category) {
+            category.hidden = !product.category_name;
+            category.textContent = product.category_name || '';
+        }
         query('.dp-summary-title').textContent = product.title;
         query('.dp-summary-format').textContent = product.file_format;
+        const excerpt = query('.dp-summary-excerpt');
+        if (excerpt) {
+            excerpt.hidden = !product.excerpt;
+            excerpt.textContent = product.excerpt || '';
+        }
+
+        const includesWrap = query('.dp-summary-includes');
+        const featuresList = query('.dp-summary-features-list');
+        if (includesWrap && featuresList) {
+            const feats = Array.isArray(product.features) ? product.features : [];
+            includesWrap.hidden = feats.length === 0;
+            featuresList.replaceChildren(...feats.map((feat) => {
+                const li = document.createElement('li');
+                li.innerHTML = '<svg class="lucide-icon lucide-check dp-summary-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+                const span = document.createElement('span');
+                span.textContent = feat;
+                li.append(span);
+                return li;
+            }));
+        }
+
+        const accessNote = query('.dp-summary-access-note');
+        if (accessNote) {
+            accessNote.hidden = !product.access_note;
+            accessNote.textContent = product.access_note || '';
+        }
+
         query('.dp-summary-orig').textContent = product.orig_fmt;
+        query('.dp-summary-monthly-value').textContent = product.monthly_fmt;
+        const dailyDiscountValue = query('.dp-summary-daily-discount-value');
+        if (dailyDiscountValue) dailyDiscountValue.textContent = product.daily_discount_fmt || '';
+        query('.dp-summary-bonus-value').textContent = product.bonus_fmt;
+        const savingsValue = query('.dp-summary-savings-value');
+        if (savingsValue) savingsValue.textContent = product.savings_fmt || '';
         query('.dp-breakdown-total').textContent = product.price_fmt;
 
         if (gatewayReady) {
@@ -135,7 +183,7 @@ function initCheckout(wrapper) {
                 if (typeof window.dpTrackEvent === 'function') {
                     window.dpTrackEvent('InitiateCheckout', {
                         content_ids: [String(product.id)], content_name: product.title,
-                        value: Number(product.sale_price), currency: 'IDR',
+                        value: Number(product.checkout_price), currency: 'IDR',
                     });
                 }
 

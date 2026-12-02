@@ -1,0 +1,32 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "digitalproduk/product-gallery",
+  "version": "1.0.0",
+  "title": "Galeri Preview Produk",
+  "category": "digitalproduk",
+  "icon": "format-gallery",
+  "description": "Galeri slide mockup dan preview gambar untuk produk digital.",
+  "usesContext": [
+    "postId",
+    "postType"
+  ],
+  "supports": {
+    "html": false,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "attributes": {
+    "productId": {
+      "type": "number",
+      "default": 0
+    }
+  },
+  "textdomain": "digitalproduk-core",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php"
+}

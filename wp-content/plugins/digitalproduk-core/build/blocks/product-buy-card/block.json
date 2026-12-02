@@ -1,0 +1,79 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "digitalproduk/product-buy-card",
+  "version": "1.0.0",
+  "title": "Kartu Beli Produk Digital",
+  "category": "digitalproduk",
+  "icon": "cart",
+  "description": "Menampilkan harga real-time, format berkas, checklist fitur, dan tombol beli untuk satu Produk Digital.",
+  "usesContext": [
+    "postId",
+    "postType"
+  ],
+  "supports": {
+    "html": false,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "attributes": {
+    "productId": {
+      "type": "number",
+      "default": 0
+    },
+    "productSlug": {
+      "type": "string",
+      "default": ""
+    },
+    "presentation": {
+      "type": "string",
+      "enum": [
+        "default",
+        "editorial"
+      ],
+      "default": "default"
+    },
+    "editorialTitle": {
+      "type": "string",
+      "default": ""
+    },
+    "ctaLabel": {
+      "type": "string",
+      "default": "Beli Sekarang"
+    },
+    "ctaAction": {
+      "type": "string",
+      "default": "checkout-locked"
+    },
+    "scrollTarget": {
+      "type": "string",
+      "default": "#checkout-form"
+    },
+    "showWhatsApp": {
+      "type": "boolean",
+      "default": true
+    },
+    "whatsAppNumber": {
+      "type": "string",
+      "default": "6281234567890"
+    },
+    "showBadge": {
+      "type": "boolean",
+      "default": true
+    },
+    "badgeText": {
+      "type": "string",
+      "default": "Download Instan"
+    },
+    "linkCategory": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "textdomain": "digitalproduk-core",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "render": "file:./render.php"
+}

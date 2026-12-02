@@ -1,0 +1,36 @@
+<?php
+/**
+ * Title: Header Editorial HRD
+ * Slug: digitalproduk/hrd-editorial-header
+ * Categories: digitalproduk-landing
+ * Inserter: no
+ */
+$checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1' ], home_url( '/checkout/' ) );
+$order_url    = home_url( '/thank-you/' );
+?>
+<!-- wp:group {"layout":{"type":"default"},"className":"dp-hrd-header"} -->
+<div class="wp-block-group dp-hrd-header">
+<!-- wp:group {"layout":{"type":"default"},"className":"editorial-shell dp-hrd-header-row"} -->
+<div class="wp-block-group editorial-shell dp-hrd-header-row">
+<!-- wp:image {"sizeSlug":"full","linkDestination":"custom","className":"dp-hrd-logo"} -->
+<figure class="wp-block-image size-full dp-hrd-logo"><a href="#top"><img src="<?php echo esc_url( get_theme_file_uri( '/assets/images/hrd/logo-indotechnology.png' ) ); ?>" alt="Indotechnology"/></a></figure>
+<!-- /wp:image -->
+
+<!-- wp:navigation {"className":"dp-hrd-navigation","overlayMenu":"mobile","layout":{"type":"flex","justifyContent":"center"}} -->
+<!-- wp:navigation-link {"label":"Isi paket","url":"#isi-paket","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"Harga","url":"#penawaran","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"Kenapa HRD Kit","url":"#bukti","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"Cek pesanan","url":<?php echo wp_json_encode( $order_url ); ?>,"kind":"custom","isTopLevelLink":true} /-->
+<!-- /wp:navigation -->
+
+<!-- wp:buttons -->
+<div class="wp-block-buttons">
+<!-- wp:button {"className":"dp-header-cta"} -->
+<div class="wp-block-button dp-header-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Lihat checkout</a></div>
+<!-- /wp:button -->
+</div>
+<!-- /wp:buttons -->
+</div>
+<!-- /wp:group -->
+</div>
+<!-- /wp:group -->

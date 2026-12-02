@@ -1,0 +1,171 @@
+.dp-module-tabs {
+    .dp-modules-header {
+        max-width: 700px;
+        margin-bottom: 2rem;
+
+        h2 {
+            font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+            font-weight: 800;
+            color: var(--wp--preset--color--contrast, #0b1727);
+            margin: 0 0 0.6rem;
+            letter-spacing: -0.02em;
+        }
+
+        p {
+            color: var(--wp--preset--color--secondary-text, #475569);
+            font-size: 1rem;
+            margin: 0;
+        }
+    }
+
+    .dp-modules-shell {
+        display: grid;
+        grid-template-columns: 280px minmax(0, 1fr);
+        gap: 1.5rem;
+        align-items: start;
+
+        @media (max-width: 860px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+
+    .dp-tablist {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+
+        @media (max-width: 860px) {
+            flex-direction: row;
+            overflow-x: auto;
+            padding-bottom: 0.35rem;
+        }
+    }
+
+    .dp-tab-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+        text-align: left;
+        padding: 0.9rem 1.05rem;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid var(--wp--preset--color--border, #e2e8f0);
+        background: var(--wp--preset--color--surface, #ffffff);
+        color: var(--wp--preset--color--contrast, #0b1727);
+        cursor: pointer;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+        flex-shrink: 0;
+
+        &:hover {
+            border-color: var(--wp--preset--color--primary, #0066ff);
+        }
+
+        &:focus-visible {
+            outline: 2px solid var(--wp--preset--color--primary, #0066ff);
+            outline-offset: 2px;
+        }
+
+        &.is-active {
+            background: var(--wp--preset--color--contrast, #0b1727);
+            border-color: var(--wp--preset--color--contrast, #0b1727);
+            color: #ffffff;
+
+            .dp-tab-meta {
+                color: #94a3b8;
+            }
+        }
+    }
+
+    .dp-tab-title {
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+
+    .dp-tab-meta {
+        font-family: var(--wp--preset--font-family--mono, monospace);
+        font-size: 0.75rem;
+        color: #64748b;
+    }
+
+    .dp-panel {
+        background: var(--wp--preset--color--surface, #ffffff);
+        border: 1px solid var(--wp--preset--color--border, #e2e8f0);
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 1px 2px rgba(11, 23, 39, 0.04), 0 8px 20px rgba(11, 23, 39, 0.04);
+    }
+
+    .dp-panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        padding-bottom: 1rem;
+        margin-bottom: 1rem;
+        border-bottom: 1px solid #f1f5f9;
+
+        h3 {
+            font-size: 1.2rem;
+            font-weight: 800;
+            margin: 0 0 0.25rem;
+            color: #0b1727;
+        }
+
+        p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+    }
+
+    .dp-panel-format {
+        font-family: var(--wp--preset--font-family--mono, monospace);
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #0066ff;
+        background: #eff6ff;
+        padding: 0.3rem 0.65rem;
+        border-radius: 6px;
+        white-space: nowrap;
+    }
+
+    .dp-file-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem 1.25rem;
+
+        @media (max-width: 640px) {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            padding: 0.55rem 0.75rem;
+            border-radius: 8px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+            font-size: 0.875rem;
+            color: #0b1727;
+        }
+
+        .dp-file-ext {
+            font-family: var(--wp--preset--font-family--mono, monospace);
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #475569;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            padding: 0.12rem 0.4rem;
+            border-radius: 4px;
+            flex-shrink: 0;
+        }
+    }
+}

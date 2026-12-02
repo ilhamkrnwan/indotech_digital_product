@@ -1,0 +1,47 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "digitalproduk/checkout-form",
+  "version": "1.0.0",
+  "title": "Form Checkout Midtrans",
+  "category": "digitalproduk",
+  "icon": "lock",
+  "description": "Formulir checkout pembayaran otomatis Midtrans Snap (mendukung mode katalog maupun mode terkunci untuk Landing Page iklan).",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "attributes": {
+    "productId": {
+      "type": "number",
+      "default": 0
+    },
+    "lockProduct": {
+      "type": "boolean",
+      "default": false
+    },
+    "heading": {
+      "type": "string",
+      "default": "Checkout Pembayaran"
+    },
+    "subheading": {
+      "type": "string",
+      "default": "Selesaikan pembayaran otomatis menggunakan QRIS atau Virtual Account bank pilihan Anda."
+    },
+    "whatsAppNumber": {
+      "type": "string",
+      "default": "6281234567890"
+    }
+  },
+  "textdomain": "digitalproduk-core",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php"
+}

@@ -1,0 +1,41 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","style":{"spacing":{"padding":{"top":"2.5rem","bottom":"4rem"}}},"layout":{"type":"constrained"}} -->
+<main class="wp-block-group" style="padding-top:2.5rem;padding-bottom:4rem">
+	<!-- wp:columns {"align":"wide","style":{"spacing":{"blockGap":{"top":"2rem","left":"2.25rem"}}}} -->
+	<div class="wp-block-columns alignwide">
+		<!-- wp:column {"width":"58%"} -->
+		<div class="wp-block-column" style="flex-basis:58%">
+			<!-- wp:digitalproduk/product-gallery /-->
+		</div>
+		<!-- /wp:column -->
+
+		<!-- wp:column {"width":"42%"} -->
+		<div class="wp-block-column" style="flex-basis:42%">
+			<!-- wp:digitalproduk/product-buy-card {"ctaAction":"checkout-locked"} /-->
+		</div>
+		<!-- /wp:column -->
+	</div>
+	<!-- /wp:columns -->
+
+	<!-- wp:group {"align":"wide","backgroundColor":"surface","style":{"border":{"width":"1px","color":"#e2e8f0","radius":"12px"},"spacing":{"padding":{"top":"2rem","bottom":"2rem","left":"2rem","right":"2rem"},"margin":{"top":"2.5rem"}}},"layout":{"type":"constrained"}} -->
+	<div class="wp-block-group alignwide has-surface-background-color has-background" style="border-color:#e2e8f0;border-width:1px;border-radius:12px;margin-top:2.5rem;padding-top:2rem;padding-right:2rem;padding-bottom:2rem;padding-left:2rem">
+		<!-- wp:heading {"fontSize":"large"} -->
+		<h2 class="wp-block-heading has-large-font-size">Deskripsi Produk</h2>
+		<!-- /wp:heading -->
+		<!-- wp:post-content {"layout":{"type":"default"}} /-->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:group {"align":"wide","style":{"spacing":{"margin":{"top":"3rem"}}}} -->
+	<div class="wp-block-group alignwide" style="margin-top:3rem">
+		<!-- wp:heading {"fontSize":"large","style":{"spacing":{"margin":{"bottom":"1.25rem"}}}} -->
+		<h2 class="wp-block-heading has-large-font-size" style="margin-bottom:1.25rem">Produk Lainnya</h2>
+		<!-- /wp:heading -->
+		<!-- wp:digitalproduk/product-grid {"columns":3,"postsPerPage":3,"showFilter":false,"showSearch":false} /-->
+	</div>
+	<!-- /wp:group -->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

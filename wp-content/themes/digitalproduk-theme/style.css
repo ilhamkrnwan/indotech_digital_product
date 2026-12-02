@@ -1,15 +1,224 @@
 /*
 Theme Name: Digital Produk Showcase
-Theme URI: https://digitalproduk.test/
-Author: Antigravity
-Author URI: https://digitalproduk.test/
-Description: Tema khusus showcase dan penjualan produk digital modern, cepat, responsif, dan konversi tinggi.
-Version: 1.0.0
-Requires at least: 6.0
+Theme URI: https://indotechnology.co.id/
+Author: Indotechnology
+Author URI: https://indotechnology.co.id/
+Description: Gutenberg Block Theme (Full Site Editing) untuk katalog aset digital dan landing page iklan berkonversi tinggi.
+Version: 2.0.0
+Requires at least: 6.5
 Tested up to: 7.1
 Requires PHP: 7.4
 License: GNU General Public License v2 or later
 Text Domain: digitalproduk
 */
 
-/* CSS diatur secara modular di assets/css/main.css */
+html {
+    scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+.wp-site-blocks {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.wp-site-blocks > main {
+    flex: 1 0 auto;
+}
+
+a[href],
+button,
+summary,
+select,
+label[for] {
+    cursor: pointer;
+}
+
+:focus-visible {
+    outline: 2px solid var(--wp--preset--color--primary);
+    outline-offset: 2px;
+}
+
+.wp-element-button,
+.wp-block-button__link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.is-style-dp-card {
+    background: var(--wp--preset--color--surface);
+    border: 1px solid var(--wp--preset--color--border);
+    border-radius: 12px;
+    box-shadow: var(--wp--preset--shadow--card);
+}
+
+.dp-gradient-text {
+    background: linear-gradient(90deg, #0066ff 0%, #0284c7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+/* Single-Page Landing Anchor Navigation */
+.dp-landing-nav {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.dp-landing-nav a {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--wp--preset--color--secondary-text);
+    text-decoration: none;
+    padding: 0.35rem 0;
+}
+
+.dp-landing-nav a:hover {
+    color: var(--wp--preset--color--primary);
+}
+
+@media (max-width: 780px) {
+    .dp-landing-nav {
+        display: none;
+    }
+}
+
+/* Header */
+.dp-header-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--wp--preset--color--border);
+}
+
+/* Landing Hero Deliverables Row */
+.dp-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem 1.25rem;
+    margin: 1.5rem 0 0;
+    padding: 1rem 0 0;
+    border-top: 1px solid var(--wp--preset--color--border);
+    font-size: 0.875rem;
+    color: var(--wp--preset--color--secondary-text);
+    list-style: none;
+}
+
+.dp-hero-meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-weight: 600;
+    color: var(--wp--preset--color--contrast);
+}
+
+.dp-hero-meta li::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 2px;
+    background: var(--wp--preset--color--primary);
+    display: inline-block;
+}
+
+/* Numbered Editorial List inside Deep Navy Contrast Band */
+.dp-problem-rows {
+    display: grid;
+    gap: 0;
+}
+
+.dp-problem-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    gap: 1rem;
+    padding: 1.25rem 0;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.16);
+}
+
+.dp-problem-row:first-child {
+    padding-top: 0;
+}
+
+.dp-problem-row:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.dp-problem-num {
+    font-family: var(--wp--preset--font-family--mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--wp--preset--color--cyan);
+    padding-top: 0.2rem;
+}
+
+.dp-problem-row h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+}
+
+.dp-problem-row p {
+    margin: 0;
+    font-size: 0.925rem;
+    line-height: 1.6;
+    color: #cbd5e1;
+}
+
+/* FAQ Accordion */
+.wp-block-details > summary {
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 28px;
+}
+
+.wp-block-details > summary::-webkit-details-marker {
+    display: none;
+}
+
+.wp-block-details > summary::after {
+    content: "+";
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--wp--preset--color--primary);
+    flex-shrink: 0;
+}
+
+.wp-block-details[open] > summary::after {
+    content: "−";
+}
+
+/* Footer Payment Badges */
+.dp-footer-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.dp-footer-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.25rem 0.6rem;
+    border-radius: 6px;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    color: #0b1727;
+}

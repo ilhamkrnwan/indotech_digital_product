@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "digitalproduk/product-grid",
+  "version": "1.0.0",
+  "title": "Katalog Produk Digital",
+  "category": "digitalproduk",
+  "icon": "grid-view",
+  "description": "Menampilkan grid produk digital dengan filter kategori dan pencarian opsional.",
+  "supports": {
+    "html": false,
+    "align": [ "wide", "full" ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "attributes": {
+    "columns": {
+      "type": "number",
+      "default": 3
+    },
+    "postsPerPage": {
+      "type": "number",
+      "default": 12
+    },
+    "categorySlug": {
+      "type": "string",
+      "default": ""
+    },
+    "showFilter": {
+      "type": "boolean",
+      "default": true
+    },
+    "showSearch": {
+      "type": "boolean",
+      "default": false
+    },
+    "useMainQuery": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "textdomain": "digitalproduk-core",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php"
+}

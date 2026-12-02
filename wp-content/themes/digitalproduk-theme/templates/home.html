@@ -1,0 +1,30 @@
+<!-- wp:template-part {"slug":"header","tagName":"header"} /-->
+
+<!-- wp:group {"tagName":"main","layout":{"type":"default"}} -->
+<main class="wp-block-group">
+	<!-- wp:pattern {"slug":"digitalproduk/hero-storefront"} /-->
+
+	<!-- wp:group {"align":"full","style":{"spacing":{"padding":{"top":"3.5rem","bottom":"3.5rem"}}},"layout":{"type":"constrained"}} -->
+	<div id="katalog" class="wp-block-group alignfull" style="padding-top:3.5rem;padding-bottom:3.5rem">
+		<!-- wp:group {"align":"wide","style":{"spacing":{"margin":{"bottom":"1.5rem"}}}} -->
+		<div class="wp-block-group alignwide" style="margin-bottom:1.5rem">
+			<!-- wp:heading {"fontSize":"x-large"} -->
+			<h2 class="wp-block-heading has-x-large-font-size">Katalog Produk</h2>
+			<!-- /wp:heading -->
+			<!-- wp:paragraph {"textColor":"secondary-text"} -->
+			<p class="has-secondary-text-color has-text-color">Gunakan filter untuk mempersempit pilihan berdasarkan kategori aset digital.</p>
+			<!-- /wp:paragraph -->
+		</div>
+		<!-- /wp:group -->
+
+		<!-- wp:digitalproduk/product-grid {"align":"wide","columns":3,"postsPerPage":12,"showFilter":true,"showSearch":false} /-->
+	</div>
+	<!-- /wp:group -->
+
+	<!-- wp:pattern {"slug":"digitalproduk/purchase-steps"} /-->
+	<!-- wp:pattern {"slug":"digitalproduk/faq-storefront"} /-->
+	<!-- wp:pattern {"slug":"digitalproduk/cta-catalog"} /-->
+</main>
+<!-- /wp:group -->
+
+<!-- wp:template-part {"slug":"footer","tagName":"footer"} /-->

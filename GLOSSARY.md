@@ -10,9 +10,21 @@ Platform e-commerce katalog dan penjualan aset digital berbasis WordPress dengan
 Entitas aset digital yang dijual ke pengguna (berupa template kode, file desain, atau plugin) yang dikelola melalui custom post type `digital_product`.
 _Avoid_: Item, barang, listing
 
-**Asset Category**:
-Taksonomi klasifikasi produk (`asset_category`) untuk mengelompokkan jenis produk digital berdasarkan formatnya.
-_Avoid_: Tag, grup barang
+**Product Category**:
+Taksonomi klasifikasi produk (`product_category`) untuk mengelompokkan jenis aset digital berdasarkan format atau topiknya.
+_Avoid_: Asset category, tag, grup barang
+
+**Landing Page**:
+Halaman penawaran khusus berfokus konversi (misalnya `/hrd`) yang dirancang untuk traffic iklan dan tertaut ke satu atau lebih `Digital Product` sebagai sumber data harga serta pengiriman berkas.
+_Avoid_: Sales funnel page, promo post, microsite
+
+**HRD Starterpack**:
+Bundel `Digital Product` khusus praktisi HRD dan pemilik bisnis yang berisi tiga folder utama (`EBOOK HRD 2027`, `EBOOK HRD PROMPT`, dan `BONUS TEMPLATE KEPERLUAN HRD`).
+_Avoid_: Paket surat, kumpulan PDF
+
+**Google Drive Fulfillment**:
+Mekanisme pengiriman akses paket berukuran besar melalui tautan folder Google Drive resmi yang terbuka otomatis setelah pembayaran terverifikasi.
+_Avoid_: Kirim link manual, chat link admin
 
 **Product Order**:
 Catatan transaksi pesanan (`product_order`) yang mencakup status verifikasi pembayaran Midtrans, rincian pembeli, dan nominal transaksi.

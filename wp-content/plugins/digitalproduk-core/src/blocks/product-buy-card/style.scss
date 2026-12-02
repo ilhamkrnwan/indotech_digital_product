@@ -1,0 +1,144 @@
+.dp-buy-card {
+    background: var(--wp--preset--color--surface, #ffffff);
+    border: 1px solid var(--wp--preset--color--border, #e2e8f0);
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 2px rgba(11, 23, 39, 0.04), 0 12px 28px rgba(11, 23, 39, 0.06);
+
+    .dp-buy-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        margin-bottom: 0.75rem;
+    }
+
+    .dp-buy-cat {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--wp--preset--color--primary, #0066ff);
+        text-decoration: none;
+    }
+
+    .dp-buy-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #059669;
+        background: #ecfdf5;
+        border: 1px solid #a7f3d0;
+        border-radius: 9999px;
+        padding: 0.2rem 0.65rem;
+    }
+
+    .dp-buy-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 9999px;
+        background: #10b981;
+    }
+
+    .dp-buy-title {
+        font-size: 1.45rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: var(--wp--preset--color--contrast, #0b1727);
+        margin: 0 0 0.85rem;
+    }
+
+    .dp-buy-price-row {
+        display: flex;
+        align-items: baseline;
+        gap: 0.65rem;
+        margin-bottom: 1.25rem;
+        flex-wrap: wrap;
+    }
+
+    .dp-buy-sale {
+        font-size: 1.65rem;
+        font-weight: 800;
+        color: var(--wp--preset--color--contrast, #0b1727);
+    }
+
+    .dp-buy-orig {
+        font-size: 0.95rem;
+        color: #64748b;
+        text-decoration: line-through;
+    }
+
+    .dp-buy-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        width: 100%;
+        padding: 0.9rem 1.25rem;
+        border-radius: 8px;
+        background: linear-gradient(90deg, #0066ff 0%, #0284c7 100%);
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1rem;
+        text-decoration: none;
+        box-sizing: border-box;
+        transition: filter 0.16s ease;
+
+        &:hover {
+            filter: brightness(0.94);
+        }
+    }
+
+    .dp-buy-wa {
+        display: flex;
+        justify-content: center;
+        margin-top: 0.75rem;
+
+        a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.85rem;
+            color: #64748b;
+            text-decoration: none;
+
+            &:hover {
+                color: #0b1727;
+            }
+        }
+    }
+
+    .dp-buy-features {
+        list-style: none;
+        margin: 1.25rem 0 0;
+        padding: 1rem 0 0;
+        border-top: 1px solid #f1f5f9;
+        display: grid;
+        gap: 0.6rem;
+
+        li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .dp-check-ico {
+            color: #0066ff;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+    }
+
+    .dp-buy-empty {
+        padding: 1.5rem;
+        border: 1px dashed #cbd5e1;
+        border-radius: 8px;
+        color: #64748b;
+        text-align: center;
+        font-size: 0.9rem;
+    }
+}

@@ -1,96 +1,173 @@
-# DESIGN.md - Indotechnology Modern Cyber Fusion Design System
-
-## 1. Brand Identity & Character
-* **Brand**: Indotechnology (`BUILD • INNOVATE • GROW`)
-* **Purpose**: Marketplace & katalog aset digital teknik tingkat lanjut (source code web apps, plugin WordPress mandiri, template UI/UX Figma, dan workspace Notion) dengan download instan pasca pembayaran terverifikasi otomatis Midtrans (QRIS & Virtual Account).
-* **Archetype**: Modern Cyber Fusion (Enterprise Tech Authority + High-Energy Futuristic Precision).
-* **Tone**: Presisi, inovatif, kredibel, performa tinggi, dan berorientasi engineer/builder.
-* **Dial**: ENERGY 3 / RHYTHM 3 / MOTION 2
-
+---
+name: Indotechnology — Plerouse Editorial Contrast
+description: High-contrast editorial landing system pairing warm paper grids, deep navy index blocks, soft sky offer sections, and a slide-over Midtrans checkout drawer.
+colors:
+  atelier-blue: "#0057e0"
+  atelier-blue-hover: "#0047b8"
+  soft-sky: "#dbeafe"
+  soft-cyan: "#bae6fd"
+  soft-lime: "#d9f99d"
+  emerald-text: "#047857"
+  emerald-tint: "#ecfdf5"
+  emerald-border: "#a7f3d0"
+  paper-canvas: "#f8f8f5"
+  surface-white: "#ffffff"
+  ink-navy: "#0b1727"
+  navy-soft: "#13233a"
+  ink-slate: "#475569"
+  ink-subtle: "#526075"
+  border-hairline: "#e2e8f0"
+  border-control: "#cbd5e1"
+typography:
+  display:
+    fontFamily: "Sora, system-ui, sans-serif"
+    fontSize: "clamp(2.15rem, 4.8vw, 4.1rem)"
+    fontWeight: 500
+    lineHeight: 1.08
+    letterSpacing: "-0.035em"
+  headline:
+    fontFamily: "Sora, system-ui, sans-serif"
+    fontSize: "clamp(1.75rem, 3.1vw, 2.65rem)"
+    fontWeight: 500
+    lineHeight: 1.14
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Sora, system-ui, sans-serif"
+    fontSize: "1.125rem"
+    fontWeight: 700
+    lineHeight: 1.35
+    letterSpacing: "-0.01em"
+  body:
+    fontFamily: "Manrope, system-ui, sans-serif"
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.625
+    letterSpacing: "0em"
+  label:
+    fontFamily: "Manrope, system-ui, sans-serif"
+    fontSize: "0.875rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "0em"
+  mono:
+    fontFamily: "JetBrains Mono, monospace"
+    fontSize: "0.75rem"
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: "0em"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  tile: "20px"
+  card: "22px"
+  bonus: "24px"
+  container: "26px"
+  pill: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+  2xl: "48px"
+  3xl: "64px"
+  section: "96px"
+components:
+  button-primary-navy:
+    backgroundColor: "{colors.ink-navy}"
+    textColor: "{colors.surface-white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "8px 20px"
+  button-primary-navy-hover:
+    backgroundColor: "{colors.atelier-blue}"
+  button-primary-blue:
+    backgroundColor: "{colors.atelier-blue}"
+    textColor: "{colors.surface-white}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "12px 20px"
+  button-primary-blue-hover:
+    backgroundColor: "{colors.atelier-blue-hover}"
+  button-lime-cta:
+    backgroundColor: "{colors.soft-lime}"
+    textColor: "{colors.ink-navy}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "14px 28px"
+  button-lime-cta-hover:
+    backgroundColor: "{colors.surface-white}"
+  button-outlined:
+    backgroundColor: "{colors.surface-white}"
+    textColor: "{colors.ink-navy}"
+    typography: "{typography.label}"
+    rounded: "{rounded.pill}"
+    padding: "10px 20px"
+  pill-badge-lime:
+    backgroundColor: "{colors.soft-lime}"
+    textColor: "{colors.ink-navy}"
+    typography: "{typography.mono}"
+    rounded: "{rounded.pill}"
+    padding: "4px 14px"
+  pill-badge-cyan:
+    backgroundColor: "{colors.soft-cyan}"
+    textColor: "{colors.ink-navy}"
+    typography: "{typography.mono}"
+    rounded: "{rounded.pill}"
+    padding: "4px 14px"
+  card-offer-navy:
+    backgroundColor: "{colors.ink-navy}"
+    textColor: "{colors.surface-white}"
+    rounded: "{rounded.container}"
+    padding: "36px"
+  drawer-panel:
+    backgroundColor: "{colors.surface-white}"
+    textColor: "{colors.ink-navy}"
+    width: "448px"
+    padding: "24px"
 ---
 
-## 2. Color System (Strict Palette: Logo-Derived)
-Diadaptasi secara presisi dari logo resmi Indotechnology:
-* Monogram: Pita dinamis gradasi Electric Blue & Cyan ke Growth Lime dengan digital pixel blocks.
-* Tipografi: "indo" Deep Tech Navy, "technology" Electric Blue, tagline dengan pemisah titik Lime Green.
+# Design System: Indotechnology — Plerouse Editorial Contrast
 
-### Core Brand Tokens
-* **Brand Deep Navy**: `#0b1727` (Fondasi teks, header brand dark, dan kontras tertinggi - 15.2:1 AAA)
-* **Brand Midnight Dark**: `#070c14` (Dasar hero canvas, background terminal aksen)
-* **Brand Electric Blue**: `#0066ff` (Core primary action, link interaktif, brand lead)
-  * Blue Hover: `#0052cc`
-  * Blue Subtle / Tint: `#eff6ff` (10% tint untuk tag & status aktif)
-  * Blue Border: `#bfdbfe`
-* **Brand Cyber Cyan**: `#00d2ff` (Aksen digital, gradien highlight, cyber glow)
-  * Cyan Subtle: `#e0f2fe`
-* **Brand Growth Lime**: `#10b981` (Sinyal download instan, verifikasi sukses, tagline bullet)
-  * Lime Hover: `#059669`
-  * Lime Subtle: `#ecfdf5`
-  * Lime Border: `#a7f3d0`
+## Overview
 
-### Surface & Neutral Palette
-* **Base Canvas**: `#f8fafc` (Cool Slate 50)
-* **Surface White**: `#ffffff` (Card, Navigation, Modals, Forms)
-* **Border Standard**: `#e2e8f0` (1px solid Slate 200)
-* **Border Subtle**: `#f1f5f9` (Slate 100)
-* **Border Tech Glowing**: `rgba(0, 210, 255, 0.25)`
+Scratch 1 is an editorial landing page for HRD Starterpack. Its layout pairs a warm paper canvas and faceless 2D line art with a navy index and footer and a blue offer band. The illustrated Indonesian HR professionals wear office blouses or button-up shirts. Women wear jilbabs, and one of the two men wears rectangular glasses. The buyer can read the package contents, compare the three prices, and open a side panel to try checkout or look up a sample order.
 
-### Typography & Contrast (WCAG AA & AAA Compliant)
-* **Text Primary**: `#0b1727` (Deep Navy - 15.2:1 terhadap `#f8fafc`)
-* **Text Inverted**: `#f8fafc` / `#ffffff` (terhadap Dark Navy Hero)
-* **Text Secondary**: `#475569` (Slate 600 - 5.8:1)
-* **Text Muted**: `#64748b` (Slate 500 - 4.6:1)
+The design takes cues from Plerouse's use of inline portraits, typography, asymmetry, and modular composition. Indotechnology uses its own product copy, artwork, palette, and payment flow.
 
-### Gradient Presets
-* **Gradient Brand Tech**: `linear-gradient(90deg, #00d2ff 0%, #10b981 100%)`
-* **Gradient Hero Fusion**: `linear-gradient(135deg, #0b1727 0%, #0d213f 50%, #064e3b 100%)`
-* **Gradient Primary Button**: `linear-gradient(90deg, #0066ff 0%, #0284c7 100%)`
-* **Gradient Button Hover**: `linear-gradient(90deg, #0052cc 0%, #0369a1 100%)`
+## Color
 
----
+| Role | Value |
+| --- | --- |
+| Paper and header | `#f8f7ef` |
+| Lower half of light sections | `#ffffff` |
+| Text on light surfaces | `#0b1727` |
+| Index, footer, and primary price card | `#101b24` |
+| Offer band | `#c7d5ff` |
+| Primary landing-page CTA and portrait caption | `#bae6fd` |
+| Selected index, status chips, and accent dots | `#d9f99d` |
+| Checkout submit and focus on light surfaces | `#0057e0` |
 
-## 3. Typography Rules
-* **Primary Interface Font**: `Plus Jakarta Sans`, sans-serif.
-  * Weights: 400 (Regular), 500 (Medium), 600 (Semi-bold), 700 (Bold), 800 (Extra-bold).
-* **Technical Monospace**: `JetBrains Mono`, monospace.
-  * Digunakan untuk nomor versi, format file (.zip, .fig), kode SKU, perintah CLI / clone.
-* **Heading Scale**:
-  * Hero H1: 2.5rem (40px) / Line height 1.2 / Letter-spacing -0.025em / Semi-bold + Tech Gradient keyword
-  * Section H2: 1.75rem (28px) / Line height 1.3 / Letter-spacing -0.02em / Bold Navy `#0b1727`
-  * Card H3: 1.15rem (18.5px) / Line height 1.4 / Weight 700
-  * Body: 0.95rem - 1rem / Line height 1.6 / Color `#475569`
+The grid lines end midway down the light sections. The warm hero illustration and the proof tiles cross that line. Cooler office illustrations balance the warm terracotta hero and the index companion illustration.
 
----
+## Type and proportions
 
-## 4. Spacing, Elevation & Radii
-* **Radius Scale**:
-  * `pill`: 9999px (Status badges, pill tags, category filters)
-  * `sm`: 6px (Micro badges, inputs, terminal tags)
-  * `md`: 8px (Buttons, search inputs, dropdown items)
-  * `lg`: 12px (Product cards, feature boxes)
-  * `xl`: 16px (Hero container, checkout summary card)
-* **Elevation**:
-  * Flat base with 1px border `#e2e8f0`.
-  * Card hover: `box-shadow: 0 10px 25px -5px rgba(11, 23, 39, 0.08), 0 4px 10px -2px rgba(11, 23, 39, 0.03);`
-  * Button active/focus: `box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.35);`
+- Use Manrope 500 for hero, index rows, the offer question, and the proof statement. Use Manrope 800 for price, file count, and footer lettering. Keep Sora in the existing checkout display styles.
+- The hero headline holds two lines on desktop and adapts to narrow screens. Its dot pill and circular portraits sit on the same reading line as the copy.
+- Keep the offer headline narrow. Position the arrow separately at the upper right, then align the file count and portrait cluster with the bottom of the prices.
+- Scale the `HRD Kit.` wordmark with its container. The labels sit at three different positions around the letters.
+- Use tabular numerals for the index marker, price, and file count. Keep the current price larger than the comparisons.
 
----
+## Layout and controls
 
-## 5. Component Standards
-* **Site Header**:
-  * Logo asli Indotechnology dengan ratio terukur (tinggi 34px desktop, 26px mobile).
-  * Navigasi clean text dengan border underline elektrik dan dropdown terstruktur.
-* **Hero Section (Modern Cyber Fusion)**:
-  * Latar Dark Navy Gradient dengan subtle tech dot grid pattern.
-  * Badge Tagline: `BUILD • INNOVATE • GROW` dalam cyber glow pill.
-  * Search bar terintegrasi dengan tombol cari gradasi biru elektrik.
-  * Trust proof row dengan centang Lime `#10b981`.
-* **Product Card**:
-  * Preview cover 16:10 dengan rasio tajam.
-  * Badge status download instan berwarna Lime Green `#10b981`.
-  * Tag teknologi fungsional (Figma, Source Code, Notion).
-  * Tombol beli primer bergradasi biru dengan elevasi modern.
-* **Zero AI-Slop & Craft Floor**:
-  * Tanpa elemen goresan cat kuas akrilik atau cipratan cat kuning acak.
-  * Tanpa ikon panah seragam `→` tanpa arti.
-  * Border presisi 1px, whitespace seimbang, visual hierarchy tegas.
+- The hero frame uses a 4:3 illustration stage, a dark action row, and a rotated backing panel. Three labels share the footer's lime, paper, and cyan palette. On narrow screens, the labels anchor to the illustration edges and leave the order button clear. The capability strip bridges the hero and the dark index.
+- The index uses a large number at the left, four interactive titles, a low portrait on the right, and a separated detail row with a companion portrait.
+- The proof grid uses two editorial portraits and two graphics. It flows from four columns to two and gives captions enough vertical space at narrow widths.
+- The open checkout drawer traps focus, returns focus at dismissal, and supports keyboard navigation in both tabs. The order and lookup paths simulate transactions within Scratch 1.
+
+## Motion
+
+The hero signal pops into place, pulses twice across its three dots, then settles. The hero labels appear in sequence around the portrait. As the visitor scrolls, the index and proof portraits settle inside their frames, the offer portraits form their cluster, and the price comparison strikes draw in. The proof statement types on its existing lines with a caret. The footer wordmark fades in and its labels pop in one by one. The complete proof heading stays available to assistive technology throughout. Reduced motion and a failed GSAP load both show the settled content immediately.
+
+The scoped styles are in `theme_01/editorial.css`. The [landing specification](docs/hrd-landing-plerouse-spec.md) records the asset prompts and page composition.

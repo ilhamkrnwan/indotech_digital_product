@@ -1,0 +1,31 @@
+{
+  "$schema": "https://schemas.wp.org/trunk/block.json",
+  "apiVersion": 3,
+  "name": "digitalproduk/order-status",
+  "version": "1.0.0",
+  "title": "Status Pesanan & Download Aman",
+  "category": "digitalproduk",
+  "icon": "download",
+  "description": "Memverifikasi status pembayaran Midtrans secara server-to-server dan menampilkan tautan unduhan terproteksi token.",
+  "supports": {
+    "html": false,
+    "align": [
+      "wide"
+    ],
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "attributes": {
+    "whatsAppNumber": {
+      "type": "string",
+      "default": "6281234567890"
+    }
+  },
+  "textdomain": "digitalproduk-core",
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "viewScript": "file:./view.js",
+  "render": "file:./render.php"
+}

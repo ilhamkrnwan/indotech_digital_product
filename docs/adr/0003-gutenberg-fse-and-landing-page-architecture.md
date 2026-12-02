@@ -1,0 +1,5 @@
+# Gutenberg FSE Block Theme & Decoupled Ad Landing Page Architecture
+
+Tema `digitalproduk-theme` dirombak total dari tema PHP klasik menjadi **Full Site Editing (FSE) Block Theme** murni (`theme.json`, `templates/*.html`, `parts/*.html`, `patterns/*.php`), sementara registrasi `Digital Product` (`digital_product`), taksonomi `Product Category` (`product_category`), dan lima *Custom Gutenberg Blocks* (`block.json` via `@wordpress/scripts`) dipisahkan ke plugin `digitalproduk-core`. Pemisahan ini menjaga batas presentasi vs logika bisnis agar konten blok dan produk tidak terikat pada file tema.
+
+Untuk kebutuhan kampanye iklan seperti `/hrd`, setiap **Landing Page** dikelola sebagai entitas `page` WordPress di root URL dengan *custom template layout* bebas distraksi (`page-landing.html`), bukan langsung memakai permalink CPT `/produk/{slug}`. Halaman iklan tetap dapat disusun bebas dengan *Core Blocks* dan *Block Patterns*, sementara harga, metadata pengiriman berkas, dan transaksi Midtrans tetap terikat ke satu *Single Source of Truth* pada `digital_product` melalui blok dinamis (`product-buy-card` dan `checkout-form`).

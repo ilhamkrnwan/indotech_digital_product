@@ -1,0 +1,13 @@
+{
+  "name": "digitalproduk-core",
+  "version": "2.0.0",
+  "description": "Custom Gutenberg blocks for Indotechnology Digital Produk storefront and ad landing pages.",
+  "private": true,
+  "scripts": {
+    "build": "wp-scripts build --webpack-copy-php",
+    "start": "wp-scripts start --webpack-copy-php"
+  },
+  "devDependencies": {
+    "@wordpress/scripts": "^30.15.0"
+  }
+}

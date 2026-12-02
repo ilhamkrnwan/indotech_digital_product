@@ -12,6 +12,7 @@ class DPM_Midtrans_Orders {
     public function __construct() {
         add_action( 'init', [ $this, 'register_order_cpt' ] );
         add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_snap_scripts' ], 20 );
+        add_filter( 'wp_script_attributes', [ $this, 'add_snap_client_key' ] );
 
         // AJAX Checkout Handlers
         add_action( 'wp_ajax_dpm_create_order', [ $this, 'ajax_create_order' ] );
@@ -44,19 +45,44 @@ class DPM_Midtrans_Orders {
     }
 
     public function enqueue_snap_scripts() {
+        if ( is_page( 'thank-you' ) || is_page_template( 'page-thank-you' ) ) {
+            return;
+        }
         $client_key = DPM_Midtrans_Client::get_client_key();
         $snap_js = DPM_Midtrans_Client::get_snap_js_url();
 
         if ( ! empty( $client_key ) ) {
             wp_enqueue_script( 'midtrans-snap', $snap_js, [], null, true );
-            wp_script_add_data( 'midtrans-snap', 'data-client-key', $client_key );
         }
 
-        wp_localize_script( 'digitalproduk-main', 'dpm_vars', [
+        // Register a theme-independent runtime handle so checkout blocks work across any FSE block theme.
+        wp_register_script( 'dpm-runtime', '', [], DPM_VERSION, true );
+        wp_enqueue_script( 'dpm-runtime' );
+        wp_localize_script( 'dpm-runtime', 'dpm_vars', [
             'ajax_url'     => admin_url( 'admin-ajax.php' ),
             'nonce'        => wp_create_nonce( 'dpm_checkout_nonce' ),
             'has_midtrans' => ! empty( $client_key ),
         ]);
+    }
+
+    public function add_snap_client_key( $attributes ) {
+        if ( ( $attributes['id'] ?? '' ) === 'midtrans-snap-js' ) {
+            $attributes['data-client-key'] = DPM_Midtrans_Client::get_client_key();
+        }
+        return $attributes;
+    }
+
+    public static function has_fulfillment( $product_id ) {
+        $url = wp_parse_url( (string) get_post_meta( $product_id, '_download_url', true ) );
+        return ! empty( $url['host'] ) && ( $url['scheme'] ?? '' ) === 'https';
+    }
+
+    public static function payment_url( $value ) {
+        $url = wp_parse_url( (string) $value );
+        $host = wp_parse_url( DPM_Midtrans_Client::get_snap_js_url(), PHP_URL_HOST );
+        return ( $url['scheme'] ?? '' ) === 'https' && ( $url['host'] ?? '' ) === $host
+            && ! isset( $url['user'] ) && ! isset( $url['pass'] ) && ! isset( $url['port'] )
+            ? esc_url_raw( $value ) : '';
     }
 
     /**
@@ -74,7 +100,7 @@ class DPM_Midtrans_Orders {
         }
         set_transient( $transient_key, $attempts + 1, 5 * MINUTE_IN_SECONDS );
 
-        $product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+        $product_id = isset( $_POST['product_id'] ) && is_string( $_POST['product_id'] ) && ctype_digit( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
         $customer_name = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
         $customer_email = isset( $_POST['email'] ) ? sanitize_email( wp_unslash( $_POST['email'] ) ) : '';
         $raw_phone = isset( $_POST['phone'] ) ? sanitize_text_field( wp_unslash( $_POST['phone'] ) ) : '';
@@ -84,18 +110,28 @@ class DPM_Midtrans_Orders {
             wp_send_json_error( [ 'message' => 'Lengkapi nama dan email Anda.' ] );
         }
 
+        if ( strlen( $customer_name ) > 300 || strlen( $customer_phone ) > 30 ) {
+            wp_send_json_error( [ 'message' => 'Nama atau nomor kontak melebihi batas panjang.' ], 422 );
+        }
         if ( ! is_email( $customer_email ) ) {
             wp_send_json_error( [ 'message' => 'Format alamat email tidak valid.' ] );
         }
 
         $product = get_post( $product_id );
-        if ( ! $product || $product->post_type !== 'digital_product' ) {
+        if ( ! $product || $product->post_type !== 'digital_product' || $product->post_status !== 'publish' ) {
             wp_send_json_error( [ 'message' => 'Produk tidak ditemukan.' ] );
         }
 
-        $sale_price = get_post_meta( $product_id, '_sale_price', true );
-        $price = $sale_price ?: get_post_meta( $product_id, '_price', true );
-        $price = (int) $price;
+        if ( ! self::has_fulfillment( $product_id ) ) {
+            wp_send_json_error( [ 'message' => 'Produk ini belum tersedia untuk dibeli. File unduhan sedang disiapkan.' ], 409 );
+        }
+
+        if ( ! DPM_Midtrans_Client::get_server_key() ) {
+            wp_send_json_error( [ 'message' => 'Pembayaran sedang tidak tersedia. Coba lagi nanti.' ], 503 );
+        }
+
+        $sale_price = (int) get_post_meta( $product_id, '_sale_price', true );
+        $price = $sale_price > 0 ? $sale_price : (int) get_post_meta( $product_id, '_price', true );
 
         if ( $price <= 0 ) {
             wp_send_json_error( [ 'message' => 'Harga produk tidak valid.' ] );
@@ -111,9 +147,9 @@ class DPM_Midtrans_Orders {
             'post_type'   => 'product_order',
             'post_title'  => $order_id . ' - ' . $customer_name,
             'post_status' => 'publish',
-        ]);
+        ], true );
 
-        if ( is_wp_error( $order_post_id ) ) {
+        if ( ! $order_post_id || is_wp_error( $order_post_id ) ) {
             wp_send_json_error( [ 'message' => 'Gagal membuat pesanan di database.' ] );
         }
 
@@ -153,18 +189,22 @@ class DPM_Midtrans_Orders {
 
         if ( is_wp_error( $snap_result ) ) {
             update_post_meta( $order_post_id, '_payment_status', 'error' );
-            update_post_meta( $order_post_id, '_error_log', $snap_result->get_error_message() );
-            wp_send_json_error( [ 'message' => $snap_result->get_error_message() ] );
+            update_post_meta( $order_post_id, '_error_log', $snap_result->get_error_code() );
+            wp_send_json_error( [ 'message' => 'Pembayaran tidak dapat disiapkan. Coba lagi beberapa saat lagi.' ], 502 );
         }
 
         $snap_token = $snap_result['token'];
+        $payment_url = self::payment_url( $snap_result['redirect_url'] ?? '' );
         update_post_meta( $order_post_id, '_snap_token', $snap_token );
+        if ( $payment_url ) {
+            update_post_meta( $order_post_id, '_snap_redirect_url', $payment_url );
+        }
 
         wp_send_json_success([
             'order_id'       => $order_id,
             'download_token' => $download_token,
             'snap_token'     => $snap_token,
-            'redirect'       => $snap_result['redirect_url'] ?? '',
+            'redirect'       => $payment_url,
         ]);
     }
 
@@ -199,8 +239,8 @@ class DPM_Midtrans_Orders {
         $saved_token = get_post_meta( $order_post_id, '_download_token', true );
 
         // 1. Validasi Token Akses (hanya pembuat pesanan yang berhak memicu verifikasi)
-        if ( ! empty( $saved_token ) && ! empty( $token ) && ! hash_equals( $saved_token, $token ) ) {
-            wp_send_json_error( [ 'message' => 'Akses otorisasi tidak valid.' ] );
+        if ( empty( $saved_token ) || empty( $token ) || ! hash_equals( $saved_token, $token ) ) {
+            wp_send_json_error( [ 'message' => 'Tautan pesanan tidak valid.' ], 403 );
         }
 
         // 2. Jika sudah sukses sebelumnya (misal sudah diupdate webhook), langsung arahkan
@@ -216,7 +256,7 @@ class DPM_Midtrans_Orders {
         $status_data = DPM_Midtrans_Client::get_transaction_status( $order_id );
 
         if ( is_wp_error( $status_data ) ) {
-            wp_send_json_error( [ 'message' => 'Menunggu konfirmasi gateway: ' . $status_data->get_error_message() ] );
+            wp_send_json_error( [ 'message' => 'Menunggu konfirmasi pembayaran. Periksa status pesanan kembali.' ], 502 );
         }
 
         $transaction_status = $status_data['transaction_status'] ?? '';

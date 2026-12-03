@@ -23,6 +23,13 @@
 .wp-site-blocks:has(> :is(.dp-storefront, .dp-editorial-page)) .dp-header-sticky .has-canvas-background-color {
     --wp--preset--color--canvas: var(--editorial-cyan);
     --wp--preset--color--contrast: var(--brand-navy);
+    border-color: rgb(11 23 39 / 18%) !important;
+}
+
+.wp-site-blocks:has(> :is(.dp-storefront, .dp-editorial-page)) .dp-header-sticky .has-canvas-background-color:is(:hover, :focus-visible) {
+    background-color: var(--editorial-lime) !important;
+    color: var(--brand-navy) !important;
+    border-color: var(--brand-navy) !important;
 }
 
 .wp-site-blocks > .dp-storefront,
@@ -869,10 +876,18 @@
     display: none;
 }
 
+.dp-storefront #cara-kerja > p.has-secondary-text-color {
+    color: #162436 !important;
+}
+
 .dp-storefront #cara-kerja .is-style-dp-card h3 {
     color: inherit;
     line-height: 1.17;
     letter-spacing: -0.03em;
+}
+
+.dp-storefront #cara-kerja .is-style-dp-card .has-secondary-text-color {
+    color: #1b2a38 !important;
 }
 
 .dp-storefront .dp-home-order-link {
@@ -1147,6 +1162,12 @@
 
     .dp-catalog-view .dp-product-grid-block .dp-filter-btn {
         padding-inline: 0.75rem;
+    }
+
+    .dp-home-footer .footer-link-list a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 36px;
     }
 }
 

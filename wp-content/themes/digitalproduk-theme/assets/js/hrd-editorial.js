@@ -349,6 +349,44 @@
     ], {duration: 510, delay: delay + index * 135, easing: ease, fill: 'backwards'}));
   }
 
+  function revealOfferPrices(prices) {
+    const regular = prices.querySelector('.hrd-offer-tier--regular');
+    const monthly = prices.querySelector('.hrd-offer-tier--monthly');
+    const current = prices.querySelector('.hrd-offer-tier--current');
+    const monthlyDelay = regular ? 460 : 0;
+    const currentDelay = monthly ? monthlyDelay + 490 : regular ? 570 : 0;
+    const rowFrames = [
+      {opacity: .18, translate: '0 12px'},
+      {opacity: 1, translate: 'none'},
+    ];
+
+    const strikeFrames = [
+      {transform: 'scaleX(0)'},
+      {transform: 'scaleX(1)'},
+    ];
+    const strikeTiming = {duration: 320, easing: 'cubic-bezier(.55,.05,.2,1)', fill: 'backwards'};
+
+    animate(regular, rowFrames, {duration: 380, easing: ease, fill: 'backwards'});
+    animate(regular?.querySelector('.hrd-offer-strike'), strikeFrames, {...strikeTiming, delay: 295});
+    animate(monthly, rowFrames, {duration: 360, delay: monthlyDelay, easing: ease, fill: 'backwards'});
+    animate(monthly?.querySelector('.hrd-offer-strike'), strikeFrames, {...strikeTiming, delay: monthlyDelay + 210});
+    animate(current, rowFrames, {duration: 430, delay: currentDelay, easing: ease, fill: 'backwards'});
+    animate(current?.querySelector('.hrd-offer-current-price'), [
+      {opacity: .12, transform: 'translateY(0.22em) scale(.94)'},
+      {opacity: 1, transform: 'translateY(-0.025em) scale(1.025)', offset: .65},
+      {opacity: 1, transform: 'none'},
+    ], {duration: 490, delay: currentDelay + 75, easing: 'cubic-bezier(.22,.7,.26,1)', fill: 'backwards'});
+    animate(current?.querySelector('.hrd-offer-price-sheen'), [
+      {opacity: 0, translate: '-100% 0'},
+      {opacity: .85, offset: .28},
+      {opacity: 0, translate: '100% 0'},
+    ], {duration: 560, delay: currentDelay + 150, easing: 'ease-out'});
+    animate(prices.querySelector('.hrd-offer-savings'), [
+      {opacity: .25, translate: '0 6px'},
+      {opacity: 1, translate: 'none'},
+    ], {duration: 350, delay: currentDelay + 170, easing: ease, fill: 'backwards'});
+  }
+
   function setupScroll() {
     if (!('IntersectionObserver' in window) || reduced.matches) return;
     const signature = document.querySelector('.dp-hrd-footer .footer-signature');
@@ -366,6 +404,7 @@
       [find('.offer-portraits'), (target) => [...target.querySelectorAll('figure')].forEach((image, i) =>
         animate(image, [{opacity: .4, scale: .78}, {opacity: 1, scale: 1}], {duration: 540, delay: i * 65, easing: ease, fill: 'backwards'}))],
       [find('.offer-count'), countUp],
+      [find('.hrd-offer-pricing'), revealOfferPrices],
       [find('.offer-bonus-detail p'), countUp],
       [find('.offer-current-price'), (target) => animate(target, [
         {opacity: .78, translate: '0 0.12em'}, {opacity: 1, translate: 'none'},
@@ -393,10 +432,69 @@
     effects.forEach((_, target) => { if (target) observer.observe(target); });
   }
 
+  function setupFloatingCheckout() {
+    const panel = find('.hrd-floating-checkout');
+    const inline = find('.hrd-offer-checkout');
+    const close = panel?.querySelector('.hrd-floating-checkout-close');
+    if (!inline || !close) return;
+
+    const events = new AbortController();
+    let frame = 0;
+    let returnFocus = null;
+
+    function hidePanel() {
+      const restoreFocus = panel.contains(document.activeElement);
+      panel.hidden = true;
+      if (!restoreFocus) return;
+
+      const visibleAction = [returnFocus, inline].find((element) => {
+        const rect = element?.getBoundingClientRect();
+        return rect?.height && rect.top >= 0 && rect.bottom <= window.innerHeight;
+      });
+      visibleAction?.focus({preventScroll: true});
+    }
+
+    function updatePanel() {
+      frame = 0;
+      const pastOffer = inline.getBoundingClientRect().bottom <= 0;
+      if (!pastOffer) {
+        if (!panel.hidden) hidePanel();
+      } else if (panel.hidden) {
+        panel.hidden = false;
+        animate(panel, [{opacity: 0, translate: '0 12px'}, {opacity: 1, translate: 'none'}],
+          {duration: 260, easing: ease});
+      }
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(updatePanel);
+    }
+
+    function dismiss() {
+      // Keep the panel closed until the page is opened again.
+      events.abort();
+      if (frame) cancelAnimationFrame(frame);
+      hidePanel();
+    }
+
+    panel.addEventListener('focusin', ({relatedTarget}) => {
+      if (relatedTarget instanceof HTMLElement && !panel.contains(relatedTarget)) returnFocus = relatedTarget;
+    });
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') dismiss();
+    });
+    close.addEventListener('click', dismiss);
+    window.addEventListener('scroll', scheduleUpdate, {passive: true, signal: events.signal});
+    window.addEventListener('resize', scheduleUpdate, {signal: events.signal});
+    window.addEventListener('pageshow', scheduleUpdate, {signal: events.signal});
+    scheduleUpdate();
+  }
+
   setupHero();
   setupHoverLabels();
   setupProofPhotos();
   setupScroll();
+  setupFloatingCheckout();
   reduced.addEventListener('change', (event) => {
     if (!event.matches) return;
     activeAnimations.forEach((animation) => animation.cancel());

@@ -49,6 +49,12 @@ if ( ( $attributes['presentation'] ?? '' ) === 'editorial' ) :
     $editorial_title = trim( $attributes['editorialTitle'] ?? '' ) ?: html_entity_decode( $product['title'], ENT_QUOTES, 'UTF-8' );
     $daily_offer = $product['daily_offer'];
     $bonus_description = trim( $attributes['editorialBonusDescription'] ?? '' );
+
+    $template_args = compact( 'product', 'editorial_title', 'daily_offer', 'bonus_description', 'show_badge', 'badge_text', 'cta_href', 'cta_label', 'wrapper_attributes' );
+    if ( false !== get_template_part( 'template-parts/editorial-buy-card', $product['slug'], $template_args ) ) {
+        return;
+    }
+
     ?>
     <div <?php echo $wrapper_attributes; ?>>
         <div class="offer-card-header">

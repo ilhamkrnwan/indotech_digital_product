@@ -34,11 +34,14 @@ add_action( 'enqueue_block_assets', function() {
     );
 
     wp_enqueue_style( 'digitalproduk-editorial-font', 'https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap', [], null );
+    $editorial_css = '/assets/css/hrd-editorial.css';
+    // The public asset filter removes WordPress's ver parameter.
+    $editorial_css_url = add_query_arg( 'rev', filemtime( get_theme_file_path( $editorial_css ) ), get_theme_file_uri( $editorial_css ) );
     wp_enqueue_style(
         'digitalproduk-hrd-editorial',
-        get_theme_file_uri( '/assets/css/hrd-editorial.css' ),
+        $editorial_css_url,
         [ 'digitalproduk-style', 'digitalproduk-editorial-font' ],
-        filemtime( get_theme_file_path( '/assets/css/hrd-editorial.css' ) )
+        null
     );
 
     if ( ! is_page_template( 'page-hrd-editorial' ) ) {
@@ -52,6 +55,14 @@ add_action( 'enqueue_block_assets', function() {
 } );
 
 add_action( 'wp_enqueue_scripts', function() {
+    wp_enqueue_script(
+        'digitalproduk-header-modals',
+        get_theme_file_uri( '/assets/js/header-modals.js' ),
+        [],
+        filemtime( get_theme_file_path( '/assets/js/header-modals.js' ) ),
+        [ 'in_footer' => true, 'strategy' => 'defer' ]
+    );
+
     wp_register_script(
         'digitalproduk-editorial-typing',
         get_theme_file_uri( '/assets/js/editorial-typing.js' ),
@@ -71,11 +82,13 @@ add_action( 'wp_enqueue_scripts', function() {
     }
 
     if ( is_page_template( 'page-hrd-editorial' ) ) {
+        $editorial_js = '/assets/js/hrd-editorial.js';
+        $editorial_js_url = add_query_arg( 'rev', filemtime( get_theme_file_path( $editorial_js ) ), get_theme_file_uri( $editorial_js ) );
         wp_enqueue_script(
             'digitalproduk-hrd-editorial',
-            get_theme_file_uri( '/assets/js/hrd-editorial.js' ),
+            $editorial_js_url,
             [ 'digitalproduk-editorial-typing' ],
-            filemtime( get_theme_file_path( '/assets/js/hrd-editorial.js' ) ),
+            null,
             true
         );
     }

@@ -30,15 +30,32 @@ $catalog_url = get_post_type_archive_link( 'digital_product' ) ?: home_url( '/pr
 
 	<!-- wp:html -->
 	<details class="dp-navbar-search">
-		<summary aria-label="Cari produk digital">
+		<summary aria-label="Cari produk digital" aria-expanded="false">
 			<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
 			<span>Cari produk</span>
 		</summary>
-		<form role="search" aria-label="Semua produk digital" method="get" action="<?php echo esc_url( $catalog_url ); ?>">
-			<label class="screen-reader-text" for="dp-navbar-search-input">Cari produk digital</label>
-			<input id="dp-navbar-search-input" type="search" name="s" value="<?php echo esc_attr( get_search_query( false ) ); ?>" placeholder="Nama produk atau kata kunci" required>
-			<button type="submit">Cari</button>
-		</form>
+		<div class="dp-navbar-search-modal" role="dialog" aria-modal="true" aria-labelledby="dp-navbar-search-title">
+			<div class="dp-navbar-search-dialog">
+				<div class="dp-navbar-search-head">
+					<p id="dp-navbar-search-title" class="dp-navbar-search-title">Cari produk digital</p>
+					<button type="button" class="dp-navbar-search-close" aria-label="Tutup pencarian">
+						<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+					</button>
+				</div>
+				<form role="search" aria-label="Semua produk digital" method="get" action="<?php echo esc_url( $catalog_url ); ?>">
+					<label class="screen-reader-text" for="dp-navbar-search-input">Cari produk digital</label>
+					<input id="dp-navbar-search-input" type="search" name="s" value="<?php echo esc_attr( get_search_query( false ) ); ?>" placeholder="Cari template, kode, atau topik..." required>
+					<button type="submit">Cari</button>
+				</form>
+				<div class="dp-navbar-search-hints" aria-label="Kata kunci populer">
+					<span>Populer:</span>
+					<a href="<?php echo esc_url( add_query_arg( 's', 'HRD', $catalog_url ) ); ?>">HRD</a>
+					<a href="<?php echo esc_url( add_query_arg( 's', 'Source Code', $catalog_url ) ); ?>">Source Code</a>
+					<a href="<?php echo esc_url( add_query_arg( 's', 'Figma', $catalog_url ) ); ?>">Figma</a>
+					<a href="<?php echo esc_url( add_query_arg( 's', 'Notion', $catalog_url ) ); ?>">Notion</a>
+				</div>
+			</div>
+		</div>
 	</details>
 	<!-- /wp:html -->
 	</div>

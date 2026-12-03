@@ -26,7 +26,7 @@ $order_url    = home_url( '/thank-you/' );
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"dp-header-cta"} -->
-<div class="wp-block-button dp-header-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Lihat checkout</a></div>
+<div class="wp-block-button dp-header-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Beli sekarang</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->

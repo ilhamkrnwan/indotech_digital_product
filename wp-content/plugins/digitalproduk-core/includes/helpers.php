@@ -193,6 +193,7 @@ if ( ! function_exists( 'digitalproduk_get_product_data' ) ) {
         $pricing       = digitalproduk_get_product_prices( $post->ID );
         $price         = $pricing['regular'] ?: 199000;
         $sale_price    = $pricing['catalog'] ?: $price;
+        $total_savings = max( 0, $price - $pricing['checkout'] ) + $pricing['bonus'];
         $file_format   = get_post_meta( $post->ID, '_file_format', true ) ?: 'ZIP / Google Drive';
         $features_meta = get_post_meta( $post->ID, '_features', true );
 
@@ -225,6 +226,7 @@ if ( ! function_exists( 'digitalproduk_get_product_data' ) ) {
             'daily_offer'   => $pricing['daily'],
             'bonus_value'   => $pricing['bonus'],
             'bonus_fmt'     => $pricing['bonus'] ? digitalproduk_price( $pricing['bonus'] ) : '',
+            'savings_fmt'   => $total_savings > 0 ? digitalproduk_price( $total_savings ) : '',
             'file_format'   => $file_format,
             'access_note'   => trim( (string) get_post_meta( $post->ID, '_access_note', true ) ),
             'features'      => $features,

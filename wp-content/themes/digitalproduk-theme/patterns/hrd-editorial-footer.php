@@ -84,7 +84,7 @@ if ( $is_storefront ) {
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"dp-footer-cta"} -->
-<div class="wp-block-button dp-footer-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $action_url ); ?>"><?php echo $is_storefront ? 'Jelajahi katalog' : 'Lihat checkout'; ?></a></div>
+<div class="wp-block-button dp-footer-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $action_url ); ?>"><?php echo $is_storefront ? 'Jelajahi katalog' : 'Beli sekarang'; ?></a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
@@ -92,8 +92,9 @@ if ( $is_storefront ) {
 <!-- wp:group {"layout":{"type":"default"},"className":"editorial-avatars"} -->
 <div class="wp-block-group editorial-avatars">
 <?php foreach ( $images as $image ) : ?>
+<?php $is_svg = str_ends_with( $image, '.svg' ); ?>
 <!-- wp:image {"sizeSlug":"full","linkDestination":"none"} -->
-<figure class="wp-block-image size-full"><img src="<?php echo esc_url( get_theme_file_uri( $image ) ); ?>" alt=""<?php echo $is_storefront ? ' loading="lazy" decoding="async"' : ''; ?>/></figure>
+<figure class="wp-block-image size-full"><img src="<?php echo esc_url( get_theme_file_uri( $image ) ); ?>" alt=""<?php echo $is_svg ? ' width="1200" height="800"' : ''; ?><?php echo $is_storefront ? ' loading="lazy" decoding="async"' : ''; ?>/></figure>
 <!-- /wp:image -->
 <?php endforeach; ?>
 </div>

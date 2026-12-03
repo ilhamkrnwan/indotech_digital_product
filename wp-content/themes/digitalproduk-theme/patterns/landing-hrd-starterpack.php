@@ -58,7 +58,7 @@ $checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1'
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"dp-editorial-cta"} -->
-<div class="wp-block-button dp-editorial-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Lihat checkout</a></div>
+<div class="wp-block-button dp-editorial-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Beli sekarang</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
@@ -295,7 +295,7 @@ $checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1'
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"dp-offer-arrow"} -->
-<div class="wp-block-button dp-offer-arrow"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Lihat checkout</a></div>
+<div class="wp-block-button dp-offer-arrow"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Beli sekarang</a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
@@ -338,7 +338,7 @@ $checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1'
 
 <!-- wp:group {"layout":{"type":"default"},"className":"offer-cards"} -->
 <div class="wp-block-group offer-cards">
-<!-- wp:digitalproduk/product-buy-card {"productSlug":"hrd-starterpack","presentation":"editorial","editorialTitle":"HRD Starterpack","editorialBonusDescription":"Bank Prompt AI dan 3.000+ template HRD \u0026 GA","className":"offer-price-card","ctaLabel":"Lihat checkout","showWhatsApp":false,"badgeText":"Sekali bayar"} /-->
+<!-- wp:digitalproduk/product-buy-card {"productSlug":"hrd-starterpack","presentation":"editorial","editorialTitle":"HRD Starterpack","editorialBonusDescription":"Bank Prompt AI dan 3.000+ template HRD \u0026 GA","className":"offer-price-card","ctaLabel":"Beli sekarang","showWhatsApp":false,"badgeText":"Sekali bayar"} /-->
 </div>
 <!-- /wp:group -->
 </div>

@@ -31,16 +31,13 @@ foreach ( $is_locked && ! $selected_id ? [] : get_posts( $query ) as $product_id
         continue;
     }
     $products[ $product_id ] = array_intersect_key( $data, array_flip( [
-        'id', 'title', 'excerpt', 'orig_fmt', 'checkout_price', 'daily_offer', 'bonus_fmt', 'file_format', 'access_note', 'features', 'cover',
+        'id', 'title', 'excerpt', 'orig_fmt', 'checkout_price', 'daily_offer', 'bonus_fmt', 'savings_fmt', 'file_format', 'access_note', 'features', 'cover',
     ] ) );
     $products[ $product_id ]['category_name'] = html_entity_decode( $data['category_name'], ENT_QUOTES, 'UTF-8' );
     $products[ $product_id ]['price_fmt'] = $data['daily_offer'] ? $data['checkout_fmt'] : $data['price_fmt'];
     $products[ $product_id ]['monthly_fmt'] = $data['daily_offer'] ? $data['price_fmt'] : '';
     $daily_discount = $data['daily_offer'] ? max( 0, $data['sale_price'] - $data['checkout_price'] ) : 0;
-    $price_savings  = max( 0, $data['price'] - $data['checkout_price'] );
-    $total_savings  = $price_savings + max( 0, (int) $data['bonus_value'] );
     $products[ $product_id ]['daily_discount_fmt'] = $daily_discount > 0 ? '- ' . digitalproduk_price( $daily_discount ) : '';
-    $products[ $product_id ]['savings_fmt'] = $total_savings > 0 ? digitalproduk_price( $total_savings ) : '';
     $products[ $product_id ]['title'] = html_entity_decode( $data['title'], ENT_QUOTES, 'UTF-8' );
     $products[ $product_id ]['cover'] = esc_url_raw( apply_filters( 'digitalproduk_checkout_product_cover', $data['cover'], $data ) );
     $products[ $product_id ]['ready'] = class_exists( 'DPM_Midtrans_Orders' )

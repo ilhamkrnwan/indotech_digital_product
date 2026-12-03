@@ -104,7 +104,7 @@ $has_categories = count( $categories ) > 1;
         <div class="dp-home-hero-visual">
             <figure class="dp-home-preview">
                 <?php foreach ( $hero_previews as $key => [$position, $image] ) : ?>
-                    <img data-preview-card="<?php echo esc_attr( $key ); ?>" data-preview-position="<?php echo esc_attr( $position ); ?>" src="<?php echo esc_url( get_theme_file_uri( $image ) ); ?>" alt="">
+                    <img data-preview-card="<?php echo esc_attr( $key ); ?>" data-preview-position="<?php echo esc_attr( $position ); ?>" src="<?php echo esc_url( get_theme_file_uri( $image ) ); ?>" alt="" width="1200" height="800" decoding="async">
                 <?php endforeach; ?>
                 <figcaption class="screen-reader-text">Pratinjau aset digital Indotechnology.</figcaption>
             </figure>
@@ -144,8 +144,9 @@ $has_categories = count( $categories ) > 1;
                                 <small class="dp-home-category-status"><?php echo $category['count'] > 0 ? esc_html( $category['count'] . ' produk tersedia' ) : 'Segera hadir'; ?></small>
                             </span>
                             <?php if ( $category['media'] ) : ?>
+                                <?php $is_hrd_media = str_ends_with( $category['media'], '.webp' ); ?>
                                 <span class="dp-home-category-media" aria-hidden="true">
-                                    <img src="<?php echo esc_url( get_theme_file_uri( $category['media'] ) ); ?>" alt="" loading="lazy" decoding="async">
+                                    <img src="<?php echo esc_url( get_theme_file_uri( $category['media'] ) ); ?>" alt="" width="<?php echo $is_hrd_media ? '960' : '1200'; ?>" height="<?php echo $is_hrd_media ? '720' : '800'; ?>" loading="lazy" decoding="async">
                                 </span>
                             <?php endif; ?>
                             <span class="dp-home-category-arrow" aria-hidden="true"></span>

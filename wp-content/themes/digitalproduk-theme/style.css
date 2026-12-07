@@ -413,32 +413,6 @@ body .wp-site-blocks .wp-block-navigation .wp-block-navigation__responsive-conta
     color: #0b1727;
 }
 
-.dp-mobile-nav-cta-wrap {
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--editorial-line, #d8d5c9);
-}
-
-.dp-mobile-nav-cta {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    min-height: 48px;
-    box-sizing: border-box;
-    padding: 0.75rem 1.15rem;
-    border-radius: 999px;
-    background: var(--editorial-dark, #101b24);
-    color: #fff !important;
-    font-size: 0.95rem;
-    font-weight: 800;
-    text-decoration: none;
-}
-
-.dp-mobile-nav-cta:is(:hover, :focus-visible) {
-    background: var(--brand-blue, #0057e0);
-    color: #fff !important;
-}
-
 .dp-catalog-search-caption {
     margin: 0 0 1rem;
 }
@@ -454,7 +428,6 @@ body .wp-site-blocks .wp-block-navigation .wp-block-navigation__responsive-conta
         overflow: hidden;
     }
 
-    .dp-storefront-header-actions > .wp-block-buttons,
     .dp-header-sticky .dp-storefront-header-row .wp-block-navigation__responsive-container:not(.is-menu-open),
     .dp-navbar-search > summary span {
         display: none;

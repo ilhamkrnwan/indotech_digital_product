@@ -106,6 +106,29 @@ function digitalproduk_theme_hrd_landing_url() {
     return $page && 'publish' === $page->post_status ? get_permalink( $page ) : '';
 }
 
+function digitalproduk_theme_hrd_lynk_profile_url() {
+    return 'https://lynk.id/indotech-berkah-abadi';
+}
+
+function digitalproduk_theme_hrd_lynk_product_url() {
+    return digitalproduk_theme_hrd_lynk_profile_url() . '/wg40k31ng6j1';
+}
+
+add_filter( 'render_block_core/button', function( $content, $block ) {
+    $classes = explode( ' ', $block['attrs']['className'] ?? '' );
+    if ( ! is_page_template( 'page-hrd-editorial' ) || ! in_array( 'dp-offer-arrow', $classes, true ) ) {
+        return $content;
+    }
+
+    // Published landing pages can still contain a copy of the original offer button.
+    $tags = new WP_HTML_Tag_Processor( $content );
+    if ( $tags->next_tag( [ 'tag_name' => 'A', 'class_name' => 'wp-block-button__link' ] ) ) {
+        $tags->set_attribute( 'href', digitalproduk_theme_hrd_lynk_product_url() );
+    }
+
+    return $tags->get_updated_html();
+}, 10, 2 );
+
 add_action( 'template_redirect', function() {
     if ( is_preview() || ! is_singular( 'digital_product' ) || 'hrd-starterpack' !== get_queried_object()->post_name ) {
         return;
@@ -125,7 +148,7 @@ add_action( 'wp_head', function() {
 
 $digitalproduk_editorial_cover = static function( $cover, $product ) {
     return ( $product['slug'] ?? '' ) === 'hrd-starterpack'
-        ? get_theme_file_uri( '/assets/images/hrd/hero-hrd-lineart.webp' )
+        ? get_theme_file_uri( '/assets/images/hrd/previews/cover.webp' )
         : $cover;
 };
 add_filter( 'digitalproduk_checkout_product_cover', $digitalproduk_editorial_cover, 10, 2 );

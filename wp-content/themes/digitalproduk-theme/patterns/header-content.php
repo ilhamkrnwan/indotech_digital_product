@@ -20,14 +20,6 @@ $catalog_url = get_post_type_archive_link( 'digital_product' ) ?: home_url( '/pr
 
 	<!-- wp:group {"className":"dp-storefront-header-actions","layout":{"type":"flex","flexWrap":"nowrap"}} -->
 	<div class="wp-block-group dp-storefront-header-actions">
-	<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"right"}} -->
-	<div class="wp-block-buttons">
-		<!-- wp:button {"backgroundColor":"canvas","textColor":"contrast","style":{"border":{"width":"1px","color":"#e2e8f0"},"spacing":{"padding":{"top":"0.5rem","bottom":"0.5rem","left":"1rem","right":"1rem"}}}} -->
-		<div class="wp-block-button"><a class="wp-block-button__link has-contrast-color has-canvas-background-color has-text-color has-background wp-element-button" href="<?php echo esc_url( home_url( '/checkout/' ) ); ?>" style="border-color:#e2e8f0;border-width:1px;padding-top:0.5rem;padding-right:1rem;padding-bottom:0.5rem;padding-left:1rem">Checkout</a></div>
-		<!-- /wp:button -->
-	</div>
-	<!-- /wp:buttons -->
-
 	<!-- wp:html -->
 	<details class="dp-navbar-search">
 		<summary aria-label="Cari produk digital" aria-expanded="false">

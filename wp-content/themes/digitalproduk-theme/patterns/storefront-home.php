@@ -32,7 +32,7 @@ $category_defaults = [
     ],
     'template-hrd' => [
         'description' => 'Starterpack dokumen HR, SOP perusahaan, kontrak kerja, KPI, dan payroll.',
-        'media'       => '/assets/images/hrd/hero-hrd-lineart.webp',
+        'media'       => '/assets/images/hrd/previews/cover.webp',
     ],
 ];
 $category_terms = taxonomy_exists( 'product_category' ) ? get_terms( [
@@ -146,7 +146,7 @@ $has_categories = count( $categories ) > 1;
                             <?php if ( $category['media'] ) : ?>
                                 <?php $is_hrd_media = str_ends_with( $category['media'], '.webp' ); ?>
                                 <span class="dp-home-category-media" aria-hidden="true">
-                                    <img src="<?php echo esc_url( get_theme_file_uri( $category['media'] ) ); ?>" alt="" width="<?php echo $is_hrd_media ? '960' : '1200'; ?>" height="<?php echo $is_hrd_media ? '720' : '800'; ?>" loading="lazy" decoding="async">
+                                    <img src="<?php echo esc_url( get_theme_file_uri( $category['media'] ) ); ?>" alt="" width="<?php echo $is_hrd_media ? '1080' : '1200'; ?>" height="<?php echo $is_hrd_media ? '1080' : '800'; ?>" loading="lazy" decoding="async">
                                 </span>
                             <?php endif; ?>
                             <span class="dp-home-category-arrow" aria-hidden="true"></span>

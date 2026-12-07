@@ -9,7 +9,7 @@ $is_storefront = ! is_page_template( 'page-hrd-editorial' );
 $catalog_url   = get_post_type_archive_link( 'digital_product' );
 $order_url     = home_url( '/thank-you/' );
 $footer_class  = 'dp-hrd-footer editorial-footer';
-$action_url    = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1' ], home_url( '/checkout/' ) );
+$action_url    = digitalproduk_theme_hrd_lynk_product_url();
 $images        = [
     '/assets/images/hrd/index-hrd-operations-lineart.webp',
     '/assets/images/hrd/grid-hrd-manager-lineart.webp',
@@ -18,7 +18,7 @@ $images        = [
 $footer_links = [
     'Isi paket' => '#isi-paket',
     'Harga paket' => '#penawaran',
-    'Cek pesanan' => $order_url,
+    'Cek pesanan lama' => $order_url,
 ];
 $footer_labels = [];
 $home_section  = is_front_page() ? '' : home_url( '/' );
@@ -66,7 +66,7 @@ if ( $is_storefront ) {
 <!-- wp:buttons -->
 <div class="wp-block-buttons">
 <!-- wp:button {"className":"dp-footer-arrow"} -->
-<div class="wp-block-button dp-footer-arrow"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $is_storefront ? $home_section . '#katalog' : $action_url ); ?>"><?php echo $is_storefront ? 'Ke katalog di beranda' : 'Checkout HRD Starterpack'; ?></a></div>
+<div class="wp-block-button dp-footer-arrow"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $is_storefront ? $home_section . '#katalog' : $action_url ); ?>"><?php echo $is_storefront ? 'Ke katalog di beranda' : 'Beli HRD Starterpack di Lynk.id'; ?></a></div>
 <!-- /wp:button -->
 </div>
 <!-- /wp:buttons -->
@@ -133,11 +133,11 @@ if ( $is_storefront ) {
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-payments"} -->
 <div class="wp-block-group footer-payments">
 <!-- wp:paragraph -->
-<p><strong>Pembayaran via Midtrans</strong></p>
+<p><strong><?php echo $is_storefront ? 'Pembayaran via Midtrans' : 'Pembelian via Lynk.id'; ?></strong></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
-<p>Pilih QRIS atau Virtual Account di Midtrans.</p>
+<p><?php echo $is_storefront ? 'Pilih QRIS atau Virtual Account di Midtrans.' : 'Cek email dari Lynk.id untuk bukti pembayaran dan akses produk.'; ?></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -175,7 +175,7 @@ if ( $is_storefront ) {
 <!-- /wp:group -->
 
 <!-- wp:paragraph {"className":"footer-copyright"} -->
-<p class="footer-copyright">&copy; Indotechnology</p>
+<p class="footer-copyright">&copy; Indotechnology<?php if ( ! $is_storefront ) : ?><br><a href="<?php echo esc_url( digitalproduk_theme_hrd_lynk_profile_url() ); ?>">lynk.id/indotech-berkah-abadi</a><?php endif; ?></p>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->

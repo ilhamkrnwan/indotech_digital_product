@@ -16,6 +16,7 @@
     const motion = element.animate(frames, options);
     activeAnimations.add(motion);
     motion.finished.then(() => activeAnimations.delete(motion), () => activeAnimations.delete(motion));
+    return motion;
   }
 
   function revealFolderCards(deck) {
@@ -81,6 +82,219 @@
     });
   }
 
+  function setupHeroSlider() {
+    const slider = find('.hero-slider');
+    const stage = slider?.querySelector('.hero-slider-stage');
+    const prev = slider?.querySelector('.hero-slider-btn--prev');
+    const next = slider?.querySelector('.hero-slider-btn--next');
+    const status = slider?.querySelector('.hero-slider-status');
+    const badges = slider?.querySelector('.hero-labels');
+    if (!stage || !prev || !next) return;
+
+    const slides = [...stage.querySelectorAll('.hero-slide')];
+    const total = slides.length;
+    if (total < 2) return;
+
+    let current = Math.max(0, slides.findIndex((slide) => slide.classList.contains('is-active')));
+    let drag = null;
+    let slideAnimations = [];
+    let badgeAnimations = [];
+
+    const wrap = (index) => (index + total) % total;
+    const slideFrame = (x, opacity) => ({transform: `translateX(${x})`, opacity});
+    const resting = slideFrame('0px', 1);
+    const incomingOffset = 58;
+
+    function hideBadges() {
+      if (!badges || reduced.matches) return;
+
+      badges.classList.add('is-hidden');
+      badgeAnimations.forEach((motion) => motion?.cancel());
+      badgeAnimations = [];
+    }
+
+    function revealBadges() {
+      if (!badges?.classList.contains('is-hidden')) return;
+
+      badges.classList.remove('is-hidden');
+      badgeAnimations = popLabels([...badges.children], 0, {duration: 310, stagger: 60});
+    }
+
+    function revealBadgesAfterSlide() {
+      const motions = slideAnimations;
+      Promise.allSettled(motions.filter(Boolean).map((motion) => motion.finished)).then(() => {
+        if (motions === slideAnimations) revealBadges();
+      });
+    }
+
+    function stopSlideAnimations() {
+      slideAnimations.forEach((motion) => motion?.cancel());
+      slideAnimations = [];
+    }
+
+    function takeDrag() {
+      if (!drag) return null;
+
+      const finished = drag;
+      drag = null;
+      stage.classList.remove('is-dragging');
+      for (const slide of [slides[current], finished.preview]) {
+        slide?.style.removeProperty('transform');
+        slide?.style.removeProperty('opacity');
+      }
+      if (stage.hasPointerCapture(finished.pointerId)) stage.releasePointerCapture(finished.pointerId);
+      return finished;
+    }
+
+    function goTo(index, direction, gesture = null) {
+      const target = wrap(index);
+      if (target === current) {
+        cancelDrag();
+        return;
+      }
+
+      takeDrag();
+      stopSlideAnimations();
+      hideBadges();
+      const outgoing = slides[current];
+      const incoming = slides[target];
+
+      outgoing.classList.remove('is-active');
+      outgoing.setAttribute('aria-hidden', 'true');
+      incoming.classList.add('is-active');
+      incoming.setAttribute('aria-hidden', 'false');
+      current = target;
+
+      if (status) status.textContent = incoming.querySelector('img')?.alt || '';
+
+      slideAnimations = [
+        animate(outgoing, [gesture?.outgoing || resting, slideFrame(`${direction * -100}%`, 0)],
+          {duration: 250, easing: ease}),
+        animate(incoming, [gesture?.incoming || slideFrame(`${direction * incomingOffset}%`, 0), resting],
+          {duration: 340, easing: ease}),
+      ];
+      revealBadgesAfterSlide();
+    }
+
+    function cancelDrag() {
+      const gesture = takeDrag();
+      if (!gesture?.outgoing) return;
+
+      slideAnimations = [
+        animate(slides[current], [gesture.outgoing, resting], {duration: 180, easing: ease}),
+        animate(gesture.preview, [gesture.incoming, slideFrame(`${gesture.direction * incomingOffset}%`, 0)],
+          {duration: 160, easing: ease}),
+      ];
+      revealBadgesAfterSlide();
+    }
+
+    function step(direction) {
+      goTo(current + direction, direction);
+    }
+
+    stage.tabIndex = 0;
+    prev.hidden = false;
+    next.hidden = false;
+    prev.addEventListener('click', () => step(-1));
+    next.addEventListener('click', () => step(1));
+
+    slider.addEventListener('keydown', (event) => {
+      if (![stage, prev, next].includes(event.target)) return;
+
+      switch (event.key) {
+        case 'ArrowLeft':
+          step(-1);
+          break;
+        case 'ArrowRight':
+          step(1);
+          break;
+        case 'Home':
+          goTo(0, -1);
+          break;
+        case 'End':
+          goTo(total - 1, 1);
+          break;
+        default:
+          return;
+      }
+      event.preventDefault();
+    });
+
+    stage.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0 || drag) return;
+
+      drag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        width: stage.clientWidth,
+      };
+      stage.setPointerCapture(event.pointerId);
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== drag?.pointerId) return;
+
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (!drag.locked) {
+        if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) {
+          takeDrag();
+          return;
+        }
+        if (Math.abs(dx) < 8) return;
+        drag.locked = true;
+        stopSlideAnimations();
+        hideBadges();
+        stage.classList.add('is-dragging');
+      }
+
+      if (reduced.matches) return;
+
+      const direction = dx < 0 ? 1 : -1;
+      const preview = slides[wrap(current + direction)];
+      if (drag.preview && drag.preview !== preview) {
+        drag.preview.style.removeProperty('transform');
+        drag.preview.style.removeProperty('opacity');
+      }
+
+      const progress = Math.min(Math.abs(dx) / drag.width, 1);
+      drag.direction = direction;
+      drag.preview = preview;
+      drag.outgoing = slideFrame(`${-direction * progress * drag.width}px`, 1 - progress);
+      drag.incoming = slideFrame(`${direction * (1 - progress) * incomingOffset}%`, progress);
+      Object.assign(slides[current].style, drag.outgoing);
+      Object.assign(preview.style, drag.incoming);
+    });
+
+    stage.addEventListener('pointerup', (event) => {
+      if (event.pointerId !== drag?.pointerId) return;
+
+      const dx = event.clientX - drag.startX;
+      if (!drag.locked || Math.abs(dx) < Math.min(72, drag.width * 0.18)) {
+        cancelDrag();
+        return;
+      }
+
+      const direction = dx < 0 ? 1 : -1;
+      const gesture = takeDrag();
+      goTo(current + direction, direction, gesture.direction === direction ? gesture : null);
+    });
+
+    function handlePointerCancel(event) {
+      if (event.pointerId === drag?.pointerId) cancelDrag();
+    }
+
+    stage.addEventListener('pointercancel', handlePointerCancel);
+    stage.addEventListener('lostpointercapture', handlePointerCancel);
+    window.addEventListener('blur', cancelDrag);
+    reduced.addEventListener('change', () => {
+      if (!reduced.matches) return;
+      takeDrag();
+      revealBadges();
+    });
+  }
+
   function setupHoverLabels() {
     const alternateLabels = new Map([
       ['Prompt AI', 'Job desc'],
@@ -94,6 +308,7 @@
     ]);
     const labels = document.querySelectorAll([
       '.dp-hrd .index-statement .index-inline-badge',
+      '.dp-hrd .hero-labels li',
       '.dp-hrd-footer .footer-labels li',
       '.dp-hrd .offer-card-header > span',
       '.dp-hrd .proof-savings-note > p',
@@ -341,12 +556,12 @@
     frame = requestAnimationFrame(tick);
   }
 
-  function popLabels(labels, delay) {
-    labels.forEach((label, index) => animate(label, [
+  function popLabels(labels, delay, {duration = 510, stagger = 135} = {}) {
+    return labels.map((label, index) => animate(label, [
       {opacity: 0, transform: 'translateY(14px) scale(.6)'},
       {opacity: 1, transform: 'translateY(-2px) scale(1.06)', offset: .68},
       {opacity: 1, transform: 'none'},
-    ], {duration: 510, delay: delay + index * 135, easing: ease, fill: 'backwards'}));
+    ], {duration, delay: delay + index * stagger, easing: ease, fill: 'backwards'}));
   }
 
   function revealOfferPrices(prices) {
@@ -391,7 +606,7 @@
     if (!('IntersectionObserver' in window) || reduced.matches) return;
     const signature = document.querySelector('.dp-hrd-footer .footer-signature');
     const effects = new Map([
-      [find('.hero-media'), (target) => {
+      [find('.hero-media:not(.hero-product-cover)'), (target) => {
         animate(target.querySelector('img'), [{clipPath: 'inset(0 0 0 14%)', scale: 1.075}, {clipPath: 'inset(0)', scale: 1}], {duration: 820, easing: ease});
         popLabels(all('.hero-labels li'), 150);
       }],
@@ -434,9 +649,10 @@
 
   function setupFloatingCheckout() {
     const panel = find('.hrd-floating-checkout');
+    const offer = find('.hrd-offer-panel');
     const inline = find('.hrd-offer-checkout');
     const close = panel?.querySelector('.hrd-floating-checkout-close');
-    if (!inline || !close) return;
+    if (!offer || !inline || !close) return;
 
     const events = new AbortController();
     let frame = 0;
@@ -456,7 +672,7 @@
 
     function updatePanel() {
       frame = 0;
-      const pastOffer = inline.getBoundingClientRect().bottom <= 0;
+      const pastOffer = offer.getBoundingClientRect().bottom <= 0;
       if (!pastOffer) {
         if (!panel.hidden) hidePanel();
       } else if (panel.hidden) {
@@ -491,6 +707,7 @@
   }
 
   setupHero();
+  setupHeroSlider();
   setupHoverLabels();
   setupProofPhotos();
   setupScroll();

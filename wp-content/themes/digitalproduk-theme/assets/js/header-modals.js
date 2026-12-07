@@ -100,18 +100,6 @@ document.addEventListener('DOMContentLoaded', () => {
             dialog.prepend(head);
         }
 
-        const headerCheckout = nav.closest('.dp-storefront-header-row')?.querySelector('.dp-storefront-header-actions a[href*="checkout"]');
-        if (headerCheckout && !content.querySelector('.dp-mobile-nav-cta')) {
-            const ctaWrap = document.createElement('div');
-            ctaWrap.className = 'dp-mobile-nav-cta-wrap';
-            const ctaLink = document.createElement('a');
-            ctaLink.className = 'dp-mobile-nav-cta';
-            ctaLink.href = headerCheckout.href;
-            ctaLink.textContent = 'Checkout Sekarang';
-            ctaWrap.append(ctaLink);
-            content.append(ctaWrap);
-        }
-
         openBtn?.addEventListener('click', () => {
             if (searchDetails?.open) searchDetails.open = false;
         });

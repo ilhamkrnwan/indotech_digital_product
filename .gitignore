@@ -45,8 +45,14 @@ yarn-error.log*
 
 # 6. Temporary & Scratch Files
 scratch/
+.scratch/
+theme_01/
 tmp/
 temp/
+*.tmp
+*.swp
+*.swo
+*~
 
 # 7. OS & Editor Artifacts
 .DS_Store
@@ -61,3 +67,7 @@ Desktop.ini
 
 # 8. Dependency Directories (jika menggunakan build tools)
 node_modules/
+
+# 9. AI & Design Tooling Artifacts
+.impeccable/
+.gemini/

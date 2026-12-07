@@ -5,7 +5,7 @@
  * Categories: digitalproduk-landing
  * Inserter: no
  */
-$checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1' ], home_url( '/checkout/' ) );
+$checkout_url = digitalproduk_theme_hrd_lynk_product_url();
 $order_url    = home_url( '/thank-you/' );
 ?>
 <!-- wp:group {"layout":{"type":"default"},"className":"dp-hrd-header"} -->
@@ -18,9 +18,10 @@ $order_url    = home_url( '/thank-you/' );
 
 <!-- wp:navigation {"className":"dp-hrd-navigation","overlayMenu":"mobile","layout":{"type":"flex","justifyContent":"center"}} -->
 <!-- wp:navigation-link {"label":"Isi paket","url":"#isi-paket","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"Contoh dokumen","url":"#contoh-dokumen","kind":"custom","isTopLevelLink":true} /-->
 <!-- wp:navigation-link {"label":"Harga","url":"#penawaran","kind":"custom","isTopLevelLink":true} /-->
 <!-- wp:navigation-link {"label":"Kenapa HRD Kit","url":"#bukti","kind":"custom","isTopLevelLink":true} /-->
-<!-- wp:navigation-link {"label":"Cek pesanan","url":<?php echo wp_json_encode( $order_url ); ?>,"kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"Cek pesanan lama","url":<?php echo wp_json_encode( $order_url ); ?>,"kind":"custom","isTopLevelLink":true} /-->
 <!-- /wp:navigation -->
 
 <!-- wp:buttons -->

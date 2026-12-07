@@ -5,7 +5,7 @@
  * Categories: digitalproduk-landing
  * Block Types: core/post-content
  */
-$checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1' ], home_url( '/checkout/' ) );
+$checkout_url = digitalproduk_theme_hrd_lynk_product_url();
 ?>
 <!-- wp:group {"layout":{"type":"default"},"className":"dp-hrd"} -->
 <div class="wp-block-group dp-hrd">
@@ -41,45 +41,7 @@ $checkout_url = add_query_arg( [ 'product' => 'hrd-starterpack', 'locked' => '1'
 </div>
 <!-- /wp:group -->
 
-<!-- wp:group {"layout":{"type":"default"},"className":"hero-feature"} -->
-<div class="wp-block-group hero-feature">
-<!-- wp:group {"layout":{"type":"default"},"className":"hero-feature-frame"} -->
-<div class="wp-block-group hero-feature-frame">
-<!-- wp:image {"sizeSlug":"full","linkDestination":"none","className":"hero-media"} -->
-<figure class="wp-block-image size-full hero-media"><img src="<?php echo esc_url( get_theme_file_uri( '/assets/images/hrd/hero-hrd-lineart.webp' ) ); ?>" alt="Ilustrasi praktisi HRD berjilbab membawa map dokumen di kantor"/></figure>
-<!-- /wp:image -->
-
-<!-- wp:group {"layout":{"type":"default"},"className":"hero-feature-action"} -->
-<div class="wp-block-group hero-feature-action">
-<!-- wp:paragraph -->
-<p>HRD Starterpack<br>Word, Excel &amp; PDF</p>
-<!-- /wp:paragraph -->
-
-<!-- wp:buttons -->
-<div class="wp-block-buttons">
-<!-- wp:button {"className":"dp-editorial-cta"} -->
-<div class="wp-block-button dp-editorial-cta"><a class="wp-block-button__link wp-element-button" href="<?php echo esc_url( $checkout_url ); ?>">Beli sekarang</a></div>
-<!-- /wp:button -->
-</div>
-<!-- /wp:buttons -->
-</div>
-<!-- /wp:group -->
-</div>
-<!-- /wp:group -->
-
-<!-- wp:list {"className":"hero-labels"} -->
-<ul class="wp-block-list hero-labels"><!-- wp:list-item -->
-<li>E-book 2027</li>
-<!-- /wp:list-item -->
-<!-- wp:list-item -->
-<li>Bank Prompt AI</li>
-<!-- /wp:list-item -->
-<!-- wp:list-item -->
-<li>Google Drive</li>
-<!-- /wp:list-item --></ul>
-<!-- /wp:list -->
-</div>
-<!-- /wp:group -->
+<!-- wp:pattern {"slug":"digitalproduk/hrd-editorial-hero-feature"} /-->
 </div>
 <!-- /wp:group -->
 </section>

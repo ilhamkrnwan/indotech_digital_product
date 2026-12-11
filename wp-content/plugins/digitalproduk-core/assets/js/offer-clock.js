@@ -24,8 +24,19 @@
         const minutes = Math.floor((secondsLeft % 3600) / 60);
         const seconds = secondsLeft % 60;
         clocks.forEach((clock) => {
+            const formatted = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
             clock.dateTime = `PT${hours}H${minutes}M${seconds}S`;
-            clock.textContent = `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
+            if (clock.hasAttribute('data-dp-clock-segmented')) {
+                const h = clock.querySelector('[data-dp-hours]');
+                const m = clock.querySelector('[data-dp-minutes]');
+                const s = clock.querySelector('[data-dp-seconds]');
+                if (h) h.textContent = pad(hours);
+                if (m) m.textContent = pad(minutes);
+                if (s) s.textContent = pad(seconds);
+                clock.setAttribute('aria-label', formatted);
+            } else {
+                clock.textContent = formatted;
+            }
             clock.hidden = false;
         });
     }

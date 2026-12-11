@@ -26,7 +26,8 @@
 }
 
 /* Let editorial components set their own spacing inside Gutenberg flow groups. */
-:is(.dp-hrd, .dp-hrd-header, .dp-hrd-footer) .is-layout-flow > * {
+:is(.dp-hrd-main, .dp-hrd, .dp-hrd-header, .dp-hrd-footer).is-layout-flow > *,
+:is(.dp-hrd-main, .dp-hrd, .dp-hrd-header, .dp-hrd-footer) .is-layout-flow > * {
   margin-block: 0;
 }
 

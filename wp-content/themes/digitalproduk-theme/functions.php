@@ -55,6 +55,20 @@ add_action( 'enqueue_block_assets', function() {
 } );
 
 add_action( 'wp_enqueue_scripts', function() {
+    if ( ! is_page( 'hrd-2' ) || ! is_page_template( 'page-hrd-editorial' ) ) {
+        return;
+    }
+
+    $stylesheet = '/assets/css/hrd-marketing.css';
+    wp_enqueue_style(
+        'digitalproduk-hrd-marketing',
+        add_query_arg( 'rev', filemtime( get_theme_file_path( $stylesheet ) ), get_theme_file_uri( $stylesheet ) ),
+        [ 'digitalproduk-hrd-editorial' ],
+        null
+    );
+}, 20 );
+
+add_action( 'wp_enqueue_scripts', function() {
     wp_enqueue_script(
         'digitalproduk-header-modals',
         get_theme_file_uri( '/assets/js/header-modals.js' ),

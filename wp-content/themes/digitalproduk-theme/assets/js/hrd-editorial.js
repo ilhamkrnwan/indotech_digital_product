@@ -41,7 +41,7 @@
 
   function setupHero() {
     const title = find('.dp-hrd-title');
-    if (!title) return;
+    if (!title || title.classList.contains('hrd2-hero-question')) return;
 
     // Keep editable Gutenberg line breaks in the same layout as the prototype.
     const lines = [document.createElement('span')];
@@ -87,6 +87,7 @@
     const stage = slider?.querySelector('.hero-slider-stage');
     const prev = slider?.querySelector('.hero-slider-btn--prev');
     const next = slider?.querySelector('.hero-slider-btn--next');
+    const rotation = slider?.querySelector('.hero-slider-btn--rotation');
     const status = slider?.querySelector('.hero-slider-status');
     const badges = slider?.querySelector('.hero-labels');
     if (!stage || !prev || !next) return;
@@ -99,14 +100,44 @@
     let drag = null;
     let slideAnimations = [];
     let badgeAnimations = [];
+    let rotationTimer;
+    let rotationRequested = true;
+    let stageVisible = !('IntersectionObserver' in window);
+    let mouseOverStage = false;
 
     const wrap = (index) => (index + total) % total;
     const slideFrame = (x, opacity) => ({transform: `translateX(${x})`, opacity});
     const resting = slideFrame('0px', 1);
     const incomingOffset = 58;
 
+    function renderArc() {
+      const midpoint = Math.floor(total / 2);
+      slides.forEach((slide, index) => {
+        const slot = wrap(index - current + midpoint) - midpoint;
+        // Reuse the card at the far edge without moving it across the center.
+        slide.classList.toggle('is-recycled', Math.abs(Number(slide.dataset.arcSlot) - slot) > 1);
+        slide.dataset.arcSlot = slot;
+        slide.querySelector('.hero-kit-trigger')?.setAttribute('aria-current', slot === 0 ? 'true' : 'false');
+      });
+    }
+
+    function scheduleRotation() {
+      if (!rotation) return;
+      window.clearTimeout(rotationTimer);
+      if (!rotationRequested || reduced.matches || !stageVisible || document.hidden || mouseOverStage || drag) return;
+      rotationTimer = window.setTimeout(() => goTo(current + 1, 1, null, true), 5000);
+    }
+
+    function updateRotation() {
+      if (!rotation) return;
+      rotation.hidden = reduced.matches;
+      rotation.classList.toggle('is-paused', !rotationRequested);
+      rotation.setAttribute('aria-label', rotationRequested ? rotation.dataset.labelPause : rotation.dataset.labelPlay);
+      scheduleRotation();
+    }
+
     function hideBadges() {
-      if (!badges || reduced.matches) return;
+      if (rotation || !badges || reduced.matches) return;
 
       badges.classList.add('is-hidden');
       badgeAnimations.forEach((motion) => motion?.cancel());
@@ -143,10 +174,11 @@
         slide?.style.removeProperty('opacity');
       }
       if (stage.hasPointerCapture(finished.pointerId)) stage.releasePointerCapture(finished.pointerId);
+      scheduleRotation();
       return finished;
     }
 
-    function goTo(index, direction, gesture = null) {
+    function goTo(index, direction, gesture = null, automatic = false) {
       const target = wrap(index);
       if (target === current) {
         cancelDrag();
@@ -158,14 +190,25 @@
       hideBadges();
       const outgoing = slides[current];
       const incoming = slides[target];
+      const adjacent = target === wrap(current + direction);
 
       outgoing.classList.remove('is-active');
-      outgoing.setAttribute('aria-hidden', 'true');
+      if (outgoing.hasAttribute('aria-hidden')) outgoing.setAttribute('aria-hidden', 'true');
       incoming.classList.add('is-active');
-      incoming.setAttribute('aria-hidden', 'false');
+      if (incoming.hasAttribute('aria-hidden')) incoming.setAttribute('aria-hidden', 'false');
       current = target;
 
-      if (status) status.textContent = incoming.querySelector('img')?.alt || '';
+      if (status && !automatic) {
+        const description = incoming.querySelector('.hero-kit-title')?.textContent.trim() || incoming.querySelector('img')?.alt || '';
+        status.textContent = rotation ? `${target + 1}/${total}. ${description}` : description;
+      }
+
+      if (rotation) {
+        stage.classList.toggle('is-jumping', !adjacent);
+        renderArc();
+        scheduleRotation();
+        return;
+      }
 
       slideAnimations = [
         animate(outgoing, [gesture?.outgoing || resting, slideFrame(`${direction * -100}%`, 0)],
@@ -198,6 +241,49 @@
     prev.addEventListener('click', () => step(-1));
     next.addEventListener('click', () => step(1));
 
+    if (rotation) {
+      renderArc();
+      updateRotation();
+      slides.forEach((slide, index) => {
+        const trigger = slide.querySelector('.hero-kit-trigger');
+        if (!trigger) return;
+        trigger.hidden = false;
+        slide.addEventListener('click', () => {
+          rotationRequested = false;
+          updateRotation();
+          goTo(index, Math.sign(Number(slide.dataset.arcSlot)));
+        });
+      });
+      rotation.addEventListener('click', () => {
+        rotationRequested = !rotationRequested;
+        updateRotation();
+      });
+      slider.addEventListener('focusin', (event) => {
+        // Pause on keyboard entry until the visitor explicitly starts rotation again.
+        if (!event.target.matches(':focus-visible')) return;
+        if (slider.contains(event.relatedTarget) && !event.target.matches('.hero-kit-trigger')) return;
+        rotationRequested = false;
+        updateRotation();
+      });
+      stage.addEventListener('pointerenter', (event) => {
+        if (event.pointerType !== 'mouse') return;
+        mouseOverStage = true;
+        scheduleRotation();
+      });
+      stage.addEventListener('pointerleave', () => {
+        mouseOverStage = false;
+        scheduleRotation();
+      });
+      document.addEventListener('visibilitychange', scheduleRotation);
+      if ('IntersectionObserver' in window) {
+        const visibility = new IntersectionObserver(([entry]) => {
+          stageVisible = entry.intersectionRatio >= 0.45;
+          scheduleRotation();
+        }, {threshold: 0.45});
+        visibility.observe(stage);
+      }
+    }
+
     slider.addEventListener('keydown', (event) => {
       if (![stage, prev, next].includes(event.target)) return;
 
@@ -229,7 +315,8 @@
         startY: event.clientY,
         width: stage.clientWidth,
       };
-      stage.setPointerCapture(event.pointerId);
+      if (!event.target.closest('.hero-slide--content')) stage.setPointerCapture(event.pointerId);
+      scheduleRotation();
     });
 
     stage.addEventListener('pointermove', (event) => {
@@ -244,12 +331,13 @@
         }
         if (Math.abs(dx) < 8) return;
         drag.locked = true;
+        if (!stage.hasPointerCapture(event.pointerId)) stage.setPointerCapture(event.pointerId);
         stopSlideAnimations();
         hideBadges();
         stage.classList.add('is-dragging');
       }
 
-      if (reduced.matches) return;
+      if (rotation || reduced.matches) return;
 
       const direction = dx < 0 ? 1 : -1;
       const preview = slides[wrap(current + direction)];
@@ -286,9 +374,12 @@
     }
 
     stage.addEventListener('pointercancel', handlePointerCancel);
-    stage.addEventListener('lostpointercapture', handlePointerCancel);
+    stage.addEventListener('lostpointercapture', (event) => {
+      if (event.target === stage) handlePointerCancel(event);
+    });
     window.addEventListener('blur', cancelDrag);
     reduced.addEventListener('change', () => {
+      updateRotation();
       if (!reduced.matches) return;
       takeDrag();
       revealBadges();
@@ -384,17 +475,21 @@
   }
 
   function setupProofPhotos() {
+    const recruitment = {
+      title: 'Rekrutmen & administrasi HR',
+      tone: 'lime',
+      icon: 'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12l1.5 1.5L12 11m2 2h3M8 17l1.5 1.5L12 16m2 2h3',
+    };
+    const operations = {
+      title: 'SOP & operasional',
+      tone: 'cyan',
+      icon: 'M3 7l9-4 9 4-9 4-9-4zm0 5 9 4 9-4M3 17l9 4 9-4',
+    };
     const panels = new Map([
-      ['grid-hrd-generalist-lineart.webp', {
-        title: 'Rekrutmen & administrasi HR',
-        tone: 'lime',
-        icon: 'M9 5H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3M9 3h6v4H9zM8 12l1.5 1.5L12 11m2 2h3M8 17l1.5 1.5L12 16m2 2h3',
-      }],
-      ['grid-hrd-manager-lineart.webp', {
-        title: 'SOP & operasional',
-        tone: 'cyan',
-        icon: 'M3 7l9-4 9 4-9 4-9-4zm0 5 9 4 9-4M3 17l9 4 9-4',
-      }],
+      ['grid-hrd-generalist-lineart.webp', recruitment],
+      ['hrd-team-720.webp', recruitment],
+      ['grid-hrd-manager-lineart.webp', operations],
+      ['hrd-operations-720.webp', operations],
     ]);
     const svgNamespace = 'http://www.w3.org/2000/svg';
 
@@ -647,9 +742,118 @@
     effects.forEach((_, target) => { if (target) observer.observe(target); });
   }
 
+  function setupHrdAccordions() {
+    const panels = all('.hrd2-package-catalog .hrd2-catalog-panel, .hrd2-prompt-index .hrd2-prompt-chapter');
+    if (panels.length === 0) return;
+
+    const header = document.querySelector('.wp-site-blocks > header:has(.dp-hrd-header)');
+    const showPanel = (panel) => panel.scrollIntoView({block: 'start', behavior: 'instant'});
+
+    panels.forEach((panel) => {
+      const summary = panel.querySelector(':scope > summary');
+      summary?.addEventListener('click', () => {
+        if (panel.open) return;
+        // The preceding panel can collapse above the viewport and move the clicked title out of view.
+        requestAnimationFrame(() => {
+          const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
+          if (panel.open && summary.getBoundingClientRect().top < headerBottom) showPanel(panel);
+        });
+      });
+    });
+
+    function openLinkedPanel() {
+      const panel = panels.find((item) => item.id && item.id === location.hash.slice(1));
+      if (!panel) return;
+      panel.open = true;
+      showPanel(panel);
+    }
+
+    openLinkedPanel();
+    window.addEventListener('hashchange', openLinkedPanel);
+  }
+
+  function setupFaqAccordions() {
+    all('.hrd2-faq-item').forEach((details) => {
+      const summary = details.querySelector(':scope > summary');
+      if (!summary) return;
+
+      let heightMotion = null;
+      let bodyMotions = [];
+      let isClosing = false;
+      let generation = 0;
+
+      const bodyElements = () => [...details.children].filter((child) => child !== summary);
+
+      function clearInlineState() {
+        details.classList.remove('is-closing');
+        details.style.removeProperty('height');
+        details.style.removeProperty('overflow');
+        isClosing = false;
+        heightMotion = null;
+        bodyMotions = [];
+      }
+
+      summary.addEventListener('click', (event) => {
+        if (reduced.matches || typeof details.animate !== 'function') return;
+        event.preventDefault();
+
+        const runId = ++generation;
+        const shouldClose = details.open && !isClosing;
+        const startHeight = details.getBoundingClientRect().height;
+        heightMotion?.cancel();
+        bodyMotions.forEach((motion) => motion?.cancel());
+        details.style.overflow = 'hidden';
+
+        if (shouldClose) {
+          isClosing = true;
+          details.classList.add('is-closing');
+          const style = getComputedStyle(details);
+          const borderY = parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth);
+          const endHeight = summary.getBoundingClientRect().height + borderY;
+          bodyMotions = bodyElements().map((node) => animate(node, [
+            {opacity: 1, transform: 'none'},
+            {opacity: 0, transform: 'translateY(-4px)'},
+          ], {duration: 180, easing: 'ease-out'}));
+          heightMotion = animate(details, [
+            {height: `${startHeight}px`},
+            {height: `${endHeight}px`},
+          ], {duration: 280, easing: ease});
+          heightMotion?.finished.then(() => {
+            if (runId !== generation) return;
+            details.open = false;
+            clearInlineState();
+          }, () => {
+            if (runId === generation) clearInlineState();
+          });
+          return;
+        }
+
+        isClosing = false;
+        details.classList.remove('is-closing');
+        details.style.removeProperty('height');
+        if (!details.open) details.open = true;
+        const endHeight = details.getBoundingClientRect().height;
+        heightMotion = animate(details, [
+          {height: `${startHeight}px`},
+          {height: `${endHeight}px`},
+        ], {duration: 320, easing: ease});
+        bodyMotions = bodyElements().map((node) => animate(node, [
+          {opacity: 0, transform: 'translateY(-4px)'},
+          {opacity: 1, transform: 'none'},
+        ], {duration: 260, delay: 45, easing: ease, fill: 'backwards'}));
+        heightMotion?.finished.then(() => {
+          if (runId === generation) clearInlineState();
+        }, () => {
+          if (runId === generation) clearInlineState();
+        });
+      });
+    });
+  }
+
   function setupFloatingCheckout() {
     const panel = find('.hrd-floating-checkout');
     const offer = find('.hrd-offer-panel');
+    const checkoutSection = find('.hrd2-checkout');
     const inline = find('.hrd-offer-checkout');
     const close = panel?.querySelector('.hrd-floating-checkout-close');
     if (!offer || !inline || !close) return;
@@ -672,8 +876,16 @@
 
     function updatePanel() {
       frame = 0;
-      const pastOffer = offer.getBoundingClientRect().bottom <= 0;
-      if (!pastOffer) {
+      let shouldShow;
+      if (checkoutSection) {
+        const sectionRect = checkoutSection.getBoundingClientRect();
+        const offerRect = offer.getBoundingClientRect();
+        const atCheckout = sectionRect.top < window.innerHeight - 100 && offerRect.bottom > 24;
+        shouldShow = !atCheckout;
+      } else {
+        shouldShow = offer.getBoundingClientRect().bottom <= 0;
+      }
+      if (!shouldShow) {
         if (!panel.hidden) hidePanel();
       } else if (panel.hidden) {
         panel.hidden = false;
@@ -706,10 +918,81 @@
     scheduleUpdate();
   }
 
+  function setupComparisonSlider() {
+    const showcase = find('.hrd2-compare-showcase');
+    const stage = showcase?.querySelector('.hrd2-compare-stage');
+    const range = stage?.querySelector('.hrd2-compare-range');
+    if (!showcase || !stage || !range) return;
+
+    let drag = null;
+
+    function setPosition(percent) {
+      const clamped = Math.min(95, Math.max(5, percent));
+      stage.style.setProperty('--compare', `${clamped.toFixed(2)}%`);
+      range.value = String(Math.round(clamped));
+      showcase.dataset.focus = clamped >= 62 ? 'before' : clamped <= 38 ? 'after' : 'both';
+    }
+
+    function updateFromClientX(clientX) {
+      const rect = stage.getBoundingClientRect();
+      if (!rect.width) return;
+      setPosition(((clientX - rect.left) / rect.width) * 100);
+    }
+
+    range.addEventListener('input', () => setPosition(Number(range.value)));
+
+    stage.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+      drag = {
+        pointerId: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        locked: event.pointerType === 'mouse',
+      };
+      if (drag.locked) {
+        stage.classList.add('is-dragging');
+        stage.setPointerCapture(event.pointerId);
+        updateFromClientX(event.clientX);
+      }
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      if (!drag.locked) {
+        const dx = Math.abs(event.clientX - drag.startX);
+        const dy = Math.abs(event.clientY - drag.startY);
+        if (dy > 8 && dy > dx) {
+          drag = null;
+          return;
+        }
+        if (dx < 6) return;
+        drag.locked = true;
+        stage.classList.add('is-dragging');
+        stage.setPointerCapture(event.pointerId);
+      }
+      updateFromClientX(event.clientX);
+    });
+
+    function endDrag(event) {
+      if (!drag || event.pointerId !== drag.pointerId) return;
+      if (drag.locked) updateFromClientX(event.clientX);
+      drag = null;
+      stage.classList.remove('is-dragging');
+      if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+    }
+
+    stage.addEventListener('pointerup', endDrag);
+    stage.addEventListener('pointercancel', endDrag);
+    setPosition(Number(range.value) || 50);
+  }
+
   setupHero();
   setupHeroSlider();
   setupHoverLabels();
   setupProofPhotos();
+  setupHrdAccordions();
+  setupFaqAccordions();
+  setupComparisonSlider();
   setupScroll();
   setupFloatingCheckout();
   reduced.addEventListener('change', (event) => {

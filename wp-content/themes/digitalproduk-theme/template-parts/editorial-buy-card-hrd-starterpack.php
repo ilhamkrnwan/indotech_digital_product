@@ -18,10 +18,35 @@ $current_price = $daily_offer ? $product['checkout_price'] : $product['sale_pric
 $reference_price = $product['price'] > $current_price ? $product['price'] : ( $product['sale_price'] > $current_price ? $product['sale_price'] : 0 );
 $discount_pct = $reference_price > 0 ? (int) round( ( ( $reference_price - $current_price ) / $reference_price ) * 100 ) : 0;
 $previous_fmt = $daily_offer ? $product['price_fmt'] : $product['orig_fmt'];
-$overview = get_theme_file_uri( '/assets/images/hrd/previews/ringkasan-paket.webp' );
-$overview_preview = get_theme_file_uri( '/assets/images/hrd/previews/ringkasan-paket-480.webp' );
+$is_marketing = $uses_lynk && is_page( 'hrd-2' ) && str_contains( $args['wrapper_attributes'], 'hrd2-purchase-block' );
+$overview_dir = is_page( 'hrd-2' ) ? '/assets/images/hrd/marketing/previews/' : '/assets/images/hrd/previews/';
+$overview = get_theme_file_uri( $overview_dir . 'ringkasan-paket.webp' );
+$overview_preview = get_theme_file_uri( $overview_dir . 'ringkasan-paket-480.webp' );
+$overview_size = is_page( 'hrd-2' ) ? 1080 : 1254;
+
+if ( $is_marketing ) {
+    $marketing_prices = digitalproduk_get_product_prices( $product['id'] );
+    $landing_bonus = filter_var(
+        get_post_meta( get_queried_object_id(), 'hrd_marketing_bonus_value', true ),
+        FILTER_VALIDATE_INT,
+        [ 'options' => [ 'min_range' => 0 ] ]
+    );
+    if ( $marketing_prices['daily'] && false !== $landing_bonus ) {
+        $marketing_prices['bonus'] = $landing_bonus;
+    }
+    $current_price = $marketing_prices['checkout'];
+    $previous_fmt = $current_price > 0 && $marketing_prices['regular'] > $current_price
+        ? digitalproduk_price( $marketing_prices['regular'] )
+        : '';
+}
 ?>
 <div <?php echo $args['wrapper_attributes']; ?>>
+    <?php if ( $is_marketing ) : ?>
+        <?php get_template_part( 'template-parts/hrd-marketing-checkout', null, [
+            'prices'  => $marketing_prices,
+            'cta_url' => $cta_url,
+        ] ); ?>
+    <?php else : ?>
     <div class="hrd-offer-panel">
         <div class="hrd-offer-banner">
             <header class="hrd-offer-heading">
@@ -108,8 +133,8 @@ $overview_preview = get_theme_file_uri( '/assets/images/hrd/previews/ringkasan-p
         <div class="hrd-offer-inclusions">
             <figure class="hrd-offer-overview">
                 <img src="<?php echo esc_url( $overview ); ?>"
-                     srcset="<?php echo esc_url( $overview_preview ); ?> 480w, <?php echo esc_url( $overview ); ?> 1254w"
-                     sizes="(min-width: 24rem) 18rem, 78vw" width="1254" height="1254"
+                     srcset="<?php echo esc_url( $overview_preview ); ?> 480w, <?php echo esc_url( $overview ); ?> <?php echo (int) $overview_size; ?>w"
+                     sizes="(min-width: 24rem) 18rem, 78vw" width="<?php echo (int) $overview_size; ?>" height="<?php echo (int) $overview_size; ?>"
                      loading="lazy" decoding="async"
                      alt="Ringkasan 3.100+ file HRD Starterpack, termasuk e-book HRD, prompt AI, formulir SDM, SOP, dan KPI.">
             </figure>
@@ -128,11 +153,12 @@ $overview_preview = get_theme_file_uri( '/assets/images/hrd/previews/ringkasan-p
             <?php endif; ?>
         </div>
     </div>
+    <?php endif; ?>
     <aside class="hrd-floating-checkout" aria-label="<?php esc_attr_e( 'Panel pembelian', 'digitalproduk-theme' ); ?>" hidden>
         <div class="hrd-floating-checkout-details">
             <span><?php echo esc_html( $args['editorial_title'] ); ?></span>
             <span class="hrd-floating-checkout-price">
-                <strong><?php echo esc_html( digitalproduk_price( $current_price ) ); ?></strong>
+                <strong><?php echo esc_html( $is_marketing && $current_price <= 0 ? __( 'Cek harga', 'digitalproduk-theme' ) : digitalproduk_price( $current_price ) ); ?></strong>
                 <?php if ( $previous_fmt ) : ?>
                     <del><?php echo esc_html( $previous_fmt ); ?></del>
                 <?php endif; ?>

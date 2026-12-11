@@ -6,6 +6,7 @@
  * Inserter: no
  */
 $is_storefront = ! is_page_template( 'page-hrd-editorial' );
+$is_marketing  = ! $is_storefront && is_page( 'hrd-2' );
 $catalog_url   = get_post_type_archive_link( 'digital_product' );
 $order_url     = home_url( '/thank-you/' );
 $footer_class  = 'dp-hrd-footer editorial-footer';
@@ -15,15 +16,30 @@ $images        = [
     '/assets/images/hrd/grid-hrd-manager-lineart.webp',
     '/assets/images/hrd/grid-hrd-generalist-lineart.webp',
 ];
+if ( $is_marketing ) {
+    $images = [
+        '/assets/images/hrd/marketing/hrd-coordinator-720.webp',
+        '/assets/images/hrd/marketing/hrd-operations-720.webp',
+        '/assets/images/hrd/marketing/hrd-generalist-avatar.webp',
+    ];
+}
 $footer_links = [
     'Isi paket' => '#isi-paket',
     'Harga paket' => '#penawaran',
     'Cek pesanan lama' => $order_url,
 ];
+$footer_description = 'Bundel dokumen HRD dan E-book 2027 oleh Indotechnology.';
+if ( $is_marketing ) {
+    $footer_description = 'HRD Starterpack 2027 diterbitkan oleh Indotechnology.';
+    unset( $footer_links['Cek pesanan lama'] );
+    $footer_links['Pratinjau'] = '#contoh-dokumen';
+    $footer_links['FAQ']      = '#faq-hrd';
+}
 $footer_labels = [];
 $home_section  = is_front_page() ? '' : home_url( '/' );
 
 if ( $is_storefront ) {
+    $footer_description = 'Katalog produk digital Indotechnology.';
     $footer_class .= ' dp-home-footer';
     $action_url = $catalog_url ?: home_url( '/produk/' );
     $images     = [
@@ -75,9 +91,11 @@ if ( $is_storefront ) {
 
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-order"} -->
 <div class="wp-block-group footer-order">
+<?php if ( ! $is_marketing ) : ?>
 <!-- wp:paragraph {"className":"footer-order-message"} -->
 <p class="footer-order-message"><?php echo $is_storefront ? 'Temukan aset digital untuk proyek berikutnya.' : 'Mulai rapikan dokumen HRD timmu hari ini.'; ?></p>
 <!-- /wp:paragraph -->
+<?php endif; ?>
 
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-order-action"} -->
 <div class="wp-block-group footer-order-action">
@@ -109,7 +127,7 @@ if ( $is_storefront ) {
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-links"} -->
 <div class="wp-block-group footer-links">
 <!-- wp:paragraph -->
-<p><?php echo $is_storefront ? 'Katalog produk digital Indotechnology.' : 'Bundel dokumen HRD dan E-book 2027 oleh Indotechnology.'; ?></p>
+<p><?php echo esc_html( $footer_description ); ?></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-nav-links"} -->
@@ -133,11 +151,15 @@ if ( $is_storefront ) {
 <!-- wp:group {"layout":{"type":"default"},"className":"footer-payments"} -->
 <div class="wp-block-group footer-payments">
 <!-- wp:paragraph -->
-<p><strong><?php echo $is_storefront ? 'Pembayaran via Midtrans' : 'Pembelian via Lynk.id'; ?></strong></p>
+<p><strong><?php echo $is_marketing ? 'Pesanan sebelumnya' : ( $is_storefront ? 'Pembayaran via Midtrans' : 'Pembelian via Lynk.id' ); ?></strong></p>
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph -->
+<?php if ( $is_marketing ) : ?>
+<p><a href="<?php echo esc_url( $order_url ); ?>">Cek pesanan lama</a></p>
+<?php else : ?>
 <p><?php echo $is_storefront ? 'Pilih QRIS atau Virtual Account di Midtrans.' : 'Cek email dari Lynk.id untuk bukti pembayaran dan akses produk.'; ?></p>
+<?php endif; ?>
 <!-- /wp:paragraph -->
 </div>
 <!-- /wp:group -->
@@ -158,7 +180,7 @@ if ( $is_storefront ) {
 <?php endforeach; ?>
 </ul>
 <!-- /wp:html -->
-<?php elseif ( ! $is_storefront ) : ?>
+<?php elseif ( ! $is_storefront && ! $is_marketing ) : ?>
 <!-- wp:list {"className":"footer-labels"} -->
 <ul class="wp-block-list footer-labels"><!-- wp:list-item -->
 <li>E-book 2027</li>

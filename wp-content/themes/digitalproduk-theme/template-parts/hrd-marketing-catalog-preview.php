@@ -31,14 +31,12 @@ $asset_class = str_starts_with( $image, 'previews/' ) ? ' hrd2-catalog-visual--c
         <div class="hrd2-sample-sheet hrd2-catalog-kpi-sheet">
             <table>
                 <caption>Cuplikan template KPI Excel</caption>
-                <thead><tr><th scope="col">Indikator</th><th scope="col">Target</th><th scope="col">Realisasi</th><th scope="col">Capaian</th></tr></thead>
+                <thead><tr><th scope="col">Indikator</th><th scope="col">Target tahunan</th><th scope="col">Realisasi tahunan</th><th scope="col">Capaian</th></tr></thead>
                 <tbody>
-                    <tr><th scope="row">Ketepatan laporan</th><td>100%</td><td>95%</td><td>95%</td></tr>
-                    <tr><th scope="row">Kelengkapan arsip</th><td>100%</td><td>98%</td><td>98%</td></tr>
                     <tr><th scope="row">Pembelian ulang pelanggan</th><td>60%</td><td>66%</td><td>110%</td></tr>
                 </tbody>
             </table>
-            <p>Contoh isian · Data ilustrasi</p>
+            <p>Data contoh dari lembar Scorecard di Template_KPI_Praktis_HRD.xlsx.</p>
         </div>
     <?php elseif ( 'detail-sop' === $anchor ) : ?>
         <div class="hrd2-document-sheet hrd2-sop-flow">

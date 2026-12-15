@@ -5,9 +5,11 @@
  * Categories: digitalproduk-landing
  * Inserter: no
  */
-$checkout_url = digitalproduk_theme_hrd_lynk_product_url();
-$order_url    = home_url( '/thank-you/' );
-$is_marketing = is_page( 'hrd-2' );
+$checkout_url  = digitalproduk_theme_hrd_lynk_product_url();
+$order_url     = home_url( '/thank-you/' );
+$is_opsi_1     = digitalproduk_theme_is_hrd_opsi_1();
+$is_marketing  = '' !== digitalproduk_theme_hrd_marketing_option();
+$is_opsi_2     = 'opsi-2' === digitalproduk_theme_hrd_marketing_option();
 $preview_label = $is_marketing ? 'Pratinjau' : 'Contoh dokumen';
 $offer_label   = $is_marketing ? 'Penawaran' : 'Harga';
 ?>
@@ -19,7 +21,14 @@ $offer_label   = $is_marketing ? 'Penawaran' : 'Harga';
 <figure class="wp-block-image size-full dp-hrd-logo"><a href="#top"><img src="<?php echo esc_url( get_theme_file_uri( '/assets/images/hrd/logo-indotechnology.png' ) ); ?>" alt="Indotechnology"/></a></figure>
 <!-- /wp:image -->
 
+<?php if ( ! $is_opsi_2 ) : ?>
 <!-- wp:navigation {"className":"dp-hrd-navigation","overlayMenu":"mobile","layout":{"type":"flex","justifyContent":"center"}} -->
+<?php if ( $is_opsi_1 ) : ?>
+<!-- wp:navigation-link {"label":"Isi Paket","url":"#isi-paket","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"Pratinjau","url":"#pratinjau","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"Penawaran","url":"#penawaran","kind":"custom","isTopLevelLink":true} /-->
+<!-- wp:navigation-link {"label":"FAQ","url":"#faq","kind":"custom","isTopLevelLink":true} /-->
+<?php else : ?>
 <!-- wp:navigation-link {"label":"Isi paket","url":"#isi-paket","kind":"custom","isTopLevelLink":true} /-->
 <!-- wp:navigation-link {"label":<?php echo wp_json_encode( $preview_label ); ?>,"url":"#contoh-dokumen","kind":"custom","isTopLevelLink":true} /-->
 <!-- wp:navigation-link {"label":<?php echo wp_json_encode( $offer_label ); ?>,"url":"#penawaran","kind":"custom","isTopLevelLink":true} /-->
@@ -28,7 +37,9 @@ $offer_label   = $is_marketing ? 'Penawaran' : 'Harga';
 <!-- wp:navigation-link {"label":"FAQ","url":"#faq-hrd","kind":"custom","isTopLevelLink":true} /-->
 <?php endif; ?>
 <!-- wp:navigation-link {"label":"Cek pesanan lama","url":<?php echo wp_json_encode( $order_url ); ?>,"kind":"custom","isTopLevelLink":true} /-->
+<?php endif; ?>
 <!-- /wp:navigation -->
+<?php endif; ?>
 
 <!-- wp:buttons -->
 <div class="wp-block-buttons">

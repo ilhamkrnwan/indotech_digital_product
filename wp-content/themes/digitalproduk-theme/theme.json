@@ -198,6 +198,11 @@
       "postTypes": [ "page" ]
     },
     {
+      "name": "page-hrd-opsi-1",
+      "title": "Landing HRD Starterpack (Opsi 1)",
+      "postTypes": [ "page" ]
+    },
+    {
       "name": "page-landing",
       "title": "Landing Page (Iklan)",
       "postTypes": [ "page" ]

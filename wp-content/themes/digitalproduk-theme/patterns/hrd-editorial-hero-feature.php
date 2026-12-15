@@ -37,10 +37,40 @@ $slides = [
     ],
 ];
 $checkout_url = digitalproduk_theme_hrd_lynk_product_url();
-$is_marketing = is_page( 'hrd-2' );
+$is_marketing = '' !== digitalproduk_theme_hrd_marketing_option();
+$is_primary = $is_marketing && is_page( 'hrd' );
+$uses_arc = $is_marketing && ! $is_primary;
 $checkout_label = $is_marketing ? __( 'Beli di Lynk.id', 'digitalproduk-theme' ) : __( 'Beli sekarang', 'digitalproduk-theme' );
 $preview_dir = $is_marketing ? '/assets/images/hrd/marketing/previews/' : '/assets/images/hrd/previews/';
-if ( $is_marketing ) {
+if ( $is_primary ) {
+    $preview_dir = '/assets/images/hrd/landing/';
+    $slides = [
+        [
+            'slug' => 'shared/01-hero-rapat-lintas-divisi',
+            'alt' => 'Tim HRD berdiskusi dalam rapat lintas divisi.',
+            'width' => 1280,
+            'height' => 853,
+        ],
+        [
+            'slug' => 'opsi-1/04-folder-rekrutmen-seleksi',
+            'alt' => 'Materi rekrutmen dan seleksi, termasuk panduan wawancara dan scorecard kandidat.',
+            'width' => 1200,
+            'height' => 1200,
+        ],
+        [
+            'slug' => 'opsi-1/08-folder-penggajian-remunerasi',
+            'alt' => 'Materi penggajian dan remunerasi, termasuk simulasi gaji dan rekap lembur.',
+            'width' => 1200,
+            'height' => 1200,
+        ],
+        [
+            'slug' => 'opsi-1/09-folder-kpi-kinerja',
+            'alt' => 'Materi KPI dan penilaian kinerja, termasuk scorecard dan lembar pemantauan.',
+            'width' => 1200,
+            'height' => 1200,
+        ],
+    ];
+} elseif ( $uses_arc ) {
     $slides = [
         $slides[0],
         [
@@ -89,8 +119,8 @@ if ( $is_marketing ) {
 <!-- wp:group {"layout":{"type":"default"},"className":"hero-feature"} -->
 <div class="wp-block-group hero-feature">
 <!-- wp:html -->
-<div class="hero-slider<?php echo $is_marketing ? ' hero-slider--arc' : ''; ?>" role="region" aria-roledescription="carousel" aria-label="Pratinjau isi HRD Starterpack">
-    <?php if ( $is_marketing ) : ?>
+<div class="hero-slider<?php echo $uses_arc ? ' hero-slider--arc' : ''; ?>" role="region" aria-roledescription="carousel" aria-label="Pratinjau isi HRD Starterpack">
+    <?php if ( $uses_arc ) : ?>
         <button type="button" class="hero-slider-btn hero-slider-btn--rotation"
                 aria-label="<?php esc_attr_e( 'Jeda putar otomatis', 'digitalproduk-theme' ); ?>"
                 data-label-pause="<?php esc_attr_e( 'Jeda putar otomatis', 'digitalproduk-theme' ); ?>"
@@ -122,17 +152,20 @@ if ( $is_marketing ) {
                 <?php endif; ?>
                 <?php
                 $path = $preview_dir . $slide['slug'];
-                $full = get_theme_file_uri( $path . '.webp' );
-                $small = get_theme_file_uri( $path . '-480.webp' );
+                $width = $slide['width'] ?? 1080;
+                $height = $slide['height'] ?? 1080;
+                $small_width = $is_primary ? 640 : 480;
+                $full = get_theme_file_uri( $path . ( $is_primary ? '-' . $width : '' ) . '.webp' );
+                $small = get_theme_file_uri( $path . '-' . $small_width . '.webp' );
                 $is_first = 0 === $index;
                 ?>
                 <figure class="hero-slide<?php echo $is_first ? ' is-active' : ''; ?>"
                         data-slide-index="<?php echo esc_attr( (string) $index ); ?>"
                         aria-hidden="<?php echo $is_first ? 'false' : 'true'; ?>">
                     <img src="<?php echo esc_url( $full ); ?>"
-                         srcset="<?php echo esc_url( $small ); ?> 480w, <?php echo esc_url( $full ); ?> 1080w"
-                         sizes="<?php echo $is_marketing ? '(min-width: 54rem) 21rem, (min-width: 42rem) 39vw, (min-width: 23rem) 61vw, 70vw' : '(min-width: 95rem) 25rem, (min-width: 72rem) 27vw, (min-width: 25rem) 19rem, 85vw'; ?>"
-                         width="1080" height="1080"
+                         srcset="<?php echo esc_url( $small ); ?> <?php echo esc_attr( (string) $small_width ); ?>w, <?php echo esc_url( $full ); ?> <?php echo esc_attr( (string) $width ); ?>w"
+                         sizes="<?php echo $uses_arc ? '(min-width: 54rem) 21rem, (min-width: 42rem) 39vw, (min-width: 23rem) 61vw, 70vw' : '(min-width: 95rem) 25rem, (min-width: 72rem) 27vw, (min-width: 25rem) 19rem, 85vw'; ?>"
+                         width="<?php echo esc_attr( (string) $width ); ?>" height="<?php echo esc_attr( (string) $height ); ?>"
                          <?php echo $is_first ? 'fetchpriority="high" ' : ''; ?>decoding="async" draggable="false"
                          alt="<?php echo esc_attr( $slide['alt'] ); ?>">
                 </figure>

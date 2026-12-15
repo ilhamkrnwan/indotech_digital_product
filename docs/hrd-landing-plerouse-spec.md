@@ -2,6 +2,8 @@
 
 Dokumen ini menjadi acuan desain, arsitektur blok, keringkasan teks (*to-the-point*), dan prompt pembuatan gambar ChatGPT untuk revisi `theme_01/` yang mengadaptasi gaya visual [Plerouse Banking Landing Page](https://dribbble.com/shots/27479994-Plerouse-Banking-Landing-Page).
 
+Pada landing WordPress `/hrd`, hero terpusat dengan carousel dan katalog berlatar gelap mengikuti susunan editorial awal. Headline memakai Opsi B, rincian paket mengambil Opsi A, dan galeri langsung menampilkan gambar Opsi 1. Video vertikal dan penawaran bertumpuk mengikuti `/hrd-3`. Harga dan nilai bonus pada `/hrd` berasal dari konfigurasi produk WordPress, dengan tombol beli menuju halaman produk di Lynk.id.
+
 ---
 
 ## 1. Arsip Gambar Referensi

@@ -5,12 +5,13 @@
  * Categories: digitalproduk-landing
  * Inserter: no
  */
-$is_storefront = ! is_page_template( 'page-hrd-editorial' );
-$is_marketing  = ! $is_storefront && is_page( 'hrd-2' );
+$is_storefront = ! digitalproduk_theme_is_hrd_landing();
+$is_marketing  = '' !== digitalproduk_theme_hrd_marketing_option();
 $catalog_url   = get_post_type_archive_link( 'digital_product' );
 $order_url     = home_url( '/thank-you/' );
 $footer_class  = 'dp-hrd-footer editorial-footer';
 $action_url    = digitalproduk_theme_hrd_lynk_product_url();
+
 $images        = [
     '/assets/images/hrd/index-hrd-operations-lineart.webp',
     '/assets/images/hrd/grid-hrd-manager-lineart.webp',
@@ -30,10 +31,11 @@ $footer_links = [
 ];
 $footer_description = 'Bundel dokumen HRD dan E-book 2027 oleh Indotechnology.';
 if ( $is_marketing ) {
+    $is_opsi_1 = digitalproduk_theme_is_hrd_opsi_1();
     $footer_description = 'HRD Starterpack 2027 diterbitkan oleh Indotechnology.';
     unset( $footer_links['Cek pesanan lama'] );
-    $footer_links['Pratinjau'] = '#contoh-dokumen';
-    $footer_links['FAQ']      = '#faq-hrd';
+    $footer_links['Pratinjau'] = $is_opsi_1 ? '#pratinjau' : '#contoh-dokumen';
+    $footer_links['FAQ']      = $is_opsi_1 ? '#faq' : '#faq-hrd';
 }
 $footer_labels = [];
 $home_section  = is_front_page() ? '' : home_url( '/' );

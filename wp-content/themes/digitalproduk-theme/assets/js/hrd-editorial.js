@@ -850,11 +850,89 @@
     });
   }
 
+  function setupDriveVideoFullscreen() {
+    const player = find('.hrd3-drive-player');
+    const toggle = player?.querySelector('.hrd3-drive-fullscreen');
+    if (!toggle) return;
+
+    const outside = [];
+    const fullLabel = toggle.textContent.trim();
+    const exitLabel = 'Keluar layar penuh';
+    const active = () => document.fullscreenElement === player || player.classList.contains('is-video-expanded');
+
+    function updateToggle() {
+      toggle.textContent = active() ? exitLabel : fullLabel;
+      toggle.setAttribute('aria-expanded', String(active()));
+    }
+
+    function exitExpanded() {
+      player.classList.remove('is-video-expanded');
+      player.setAttribute('role', 'group');
+      player.removeAttribute('aria-modal');
+      document.documentElement.classList.remove('hrd3-video-expanded');
+      outside.splice(0).forEach((element) => { element.inert = false; });
+      updateToggle();
+      toggle.focus({preventScroll: true});
+    }
+
+    function enterExpanded() {
+      player.classList.add('is-video-expanded');
+      player.setAttribute('role', 'dialog');
+      player.setAttribute('aria-modal', 'true');
+      document.documentElement.classList.add('hrd3-video-expanded');
+
+      // Keep the Drive iframe mounted so closing the view does not restart it.
+      for (let branch = player; branch.parentElement && branch !== document.body; branch = branch.parentElement) {
+        for (const sibling of branch.parentElement.children) {
+          if (sibling !== branch && sibling instanceof HTMLElement && !sibling.inert) {
+            sibling.inert = true;
+            outside.push(sibling);
+          }
+        }
+      }
+      updateToggle();
+      toggle.focus({preventScroll: true});
+    }
+
+    toggle.hidden = false;
+    toggle.addEventListener('click', async () => {
+      if (player.classList.contains('is-video-expanded')) {
+        exitExpanded();
+        return;
+      }
+      if (document.fullscreenElement === player) {
+        try {
+          await document.exitFullscreen();
+        } catch {
+          // The browser may have already exited via its own controls.
+        }
+        updateToggle();
+        return;
+      }
+      if (document.fullscreenEnabled && player.requestFullscreen) {
+        try {
+          await player.requestFullscreen();
+          updateToggle();
+          return;
+        } catch {
+          // Embedded browsers can deny the native API and still show an in-page overlay.
+        }
+      }
+      enterExpanded();
+    });
+    document.addEventListener('fullscreenchange', updateToggle);
+    player.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && player.classList.contains('is-video-expanded')) exitExpanded();
+    });
+  }
+
   function setupFloatingCheckout() {
     const panel = find('.hrd-floating-checkout');
     const offer = find('.hrd-offer-panel');
     const checkoutSection = find('.hrd2-checkout');
     const inline = find('.hrd-offer-checkout');
+    const hero = find('.hrd3-hero, .hrd-primary .editorial-hero');
+    const introPlayer = find('.hrd3-drive-player');
     const close = panel?.querySelector('.hrd-floating-checkout-close');
     if (!offer || !inline || !close) return;
 
@@ -884,6 +962,11 @@
         shouldShow = !atCheckout;
       } else {
         shouldShow = offer.getBoundingClientRect().bottom <= 0;
+      }
+      if (hero?.getBoundingClientRect().bottom > window.innerHeight * .35) shouldShow = false;
+      const playerRect = introPlayer?.getBoundingClientRect();
+      if (playerRect && playerRect.top < window.innerHeight * .8 && playerRect.bottom > window.innerHeight * .2) {
+        shouldShow = false;
       }
       if (!shouldShow) {
         if (!panel.hidden) hidePanel();
@@ -994,6 +1077,7 @@
   setupFaqAccordions();
   setupComparisonSlider();
   setupScroll();
+  setupDriveVideoFullscreen();
   setupFloatingCheckout();
   reduced.addEventListener('change', (event) => {
     if (!event.matches) return;

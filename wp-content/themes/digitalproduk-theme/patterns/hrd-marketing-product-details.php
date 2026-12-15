@@ -226,16 +226,16 @@ $categories = [
     <!-- wp:group {"className":"editorial-shell hrd2-copy-shell","layout":{"type":"default"}} -->
     <div class="wp-block-group editorial-shell hrd2-copy-shell">
         <!-- wp:heading -->
-        <h2 class="wp-block-heading">Dokumen HRD dari rekrutmen hingga offboarding</h2>
+        <h2 class="wp-block-heading">Apa saja yang akan Anda pelajari?</h2>
         <!-- /wp:heading -->
         <!-- wp:paragraph -->
-        <p>Buka kategori untuk melihat panduan, template, dan contoh isian HRD Starterpack. Badge menunjukkan format file sumber, termasuk untuk contoh dalam panduan.</p>
+        <p>Buka kategori sesuai tugas Anda untuk melihat panduan, template, dan contoh isian. Label format menunjukkan berkas sumber, termasuk untuk contoh yang ada di dalam panduan.</p>
         <!-- /wp:paragraph -->
 
         <?php foreach ( $categories as $index => $category ) : ?>
             <?php if ( 8 === $index ) : ?>
                 <!-- wp:heading {"level":3,"className":"hrd2-catalog-bonus-title"} -->
-                <h3 class="wp-block-heading hrd2-catalog-bonus-title">Bonus dalam paket</h3>
+                <h3 class="wp-block-heading hrd2-catalog-bonus-title">Apa saja materi tambahannya?</h3>
                 <!-- /wp:heading -->
             <?php endif; ?>
             <?php

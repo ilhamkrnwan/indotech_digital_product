@@ -11,6 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 define( 'DIGITALPRODUK_VERSION', '2.0.1' );
 
+require_once get_theme_file_path( '/inc/seo-and-icons.php' );
+
 add_action( 'after_setup_theme', function() {
     add_theme_support( 'wp-block-styles' );
     add_theme_support( 'editor-styles' );
@@ -44,7 +46,7 @@ add_action( 'enqueue_block_assets', function() {
         null
     );
 
-    if ( ! is_page_template( 'page-hrd-editorial' ) ) {
+    if ( ! digitalproduk_theme_is_hrd_landing() ) {
         wp_enqueue_style(
             'digitalproduk-storefront-home',
             get_theme_file_uri( '/assets/css/storefront-home.css' ),
@@ -55,7 +57,7 @@ add_action( 'enqueue_block_assets', function() {
 } );
 
 add_action( 'wp_enqueue_scripts', function() {
-    if ( ! is_page( 'hrd-2' ) || ! is_page_template( 'page-hrd-editorial' ) ) {
+    if ( '' === digitalproduk_theme_hrd_marketing_option() ) {
         return;
     }
 
@@ -66,6 +68,16 @@ add_action( 'wp_enqueue_scripts', function() {
         [ 'digitalproduk-hrd-editorial' ],
         null
     );
+
+    if ( digitalproduk_theme_is_hrd_opsi_1() ) {
+        $option_stylesheet = '/assets/css/hrd-opsi-1.css';
+        wp_enqueue_style(
+            'digitalproduk-hrd-opsi-1',
+            add_query_arg( 'rev', filemtime( get_theme_file_path( $option_stylesheet ) ), get_theme_file_uri( $option_stylesheet ) ),
+            [ 'digitalproduk-hrd-marketing' ],
+            null
+        );
+    }
 }, 20 );
 
 add_action( 'wp_enqueue_scripts', function() {
@@ -95,7 +107,7 @@ add_action( 'wp_enqueue_scripts', function() {
         );
     }
 
-    if ( is_page_template( 'page-hrd-editorial' ) ) {
+    if ( digitalproduk_theme_is_hrd_landing() ) {
         $editorial_js = '/assets/js/hrd-editorial.js';
         $editorial_js_url = add_query_arg( 'rev', filemtime( get_theme_file_path( $editorial_js ) ), get_theme_file_uri( $editorial_js ) );
         wp_enqueue_script(
@@ -120,6 +132,39 @@ function digitalproduk_theme_hrd_landing_url() {
     return $page && 'publish' === $page->post_status ? get_permalink( $page ) : '';
 }
 
+function digitalproduk_theme_is_hrd_landing(): bool {
+    return is_page_template( [ 'page-hrd-editorial', 'page-hrd-opsi-1' ] );
+}
+
+function digitalproduk_theme_is_hrd_opsi_1(): bool {
+    return is_page_template( 'page-hrd-opsi-1' ) || 'opsi-1' === digitalproduk_theme_hrd_marketing_option();
+}
+
+function digitalproduk_theme_hrd_marketing_option(): string {
+    if ( is_page_template( 'page-hrd-opsi-1' ) ) {
+        return 'opsi-1';
+    }
+
+    if ( ! is_page_template( 'page-hrd-editorial' ) ) {
+        return '';
+    }
+
+    return match ( get_queried_object()->post_name ?? '' ) {
+        'hrd-2' => 'opsi-2',
+        'hrd-3' => 'opsi-1',
+        default => '',
+    };
+}
+
+add_filter( 'body_class', function( array $classes ): array {
+    $option = digitalproduk_theme_hrd_marketing_option();
+    if ( '' !== $option ) {
+        $classes[] = 'hrd-artwork-' . $option;
+    }
+
+    return $classes;
+} );
+
 function digitalproduk_theme_hrd_lynk_profile_url() {
     return 'https://lynk.id/indotech-berkah-abadi';
 }
@@ -130,11 +175,13 @@ function digitalproduk_theme_hrd_lynk_product_url() {
 
 add_filter( 'render_block_core/button', function( $content, $block ) {
     $classes = explode( ' ', $block['attrs']['className'] ?? '' );
-    if ( ! is_page_template( 'page-hrd-editorial' ) || ! in_array( 'dp-offer-arrow', $classes, true ) ) {
+    $is_offer_arrow = in_array( 'dp-offer-arrow', $classes, true );
+    $is_option_hero = in_array( 'hrd3-cta-primary', $classes, true ) && digitalproduk_theme_is_hrd_opsi_1();
+    if ( ! digitalproduk_theme_is_hrd_landing() || ( ! $is_offer_arrow && ! $is_option_hero ) ) {
         return $content;
     }
 
-    // Published landing pages can still contain a copy of the original offer button.
+    // Keep the route consistent when a landing button is edited in Gutenberg.
     $tags = new WP_HTML_Tag_Processor( $content );
     if ( $tags->next_tag( [ 'tag_name' => 'A', 'class_name' => 'wp-block-button__link' ] ) ) {
         $tags->set_attribute( 'href', digitalproduk_theme_hrd_lynk_product_url() );

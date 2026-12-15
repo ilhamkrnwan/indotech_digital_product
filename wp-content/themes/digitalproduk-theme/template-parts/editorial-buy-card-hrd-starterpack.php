@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $product = $args['product'];
-$uses_lynk = is_page_template( 'page-hrd-editorial' );
+$uses_lynk = digitalproduk_theme_is_hrd_landing();
 $cta_url = $uses_lynk ? digitalproduk_theme_hrd_lynk_product_url() : $args['cta_href'];
 $cta_label = $uses_lynk ? __( 'Beli di Lynk.id', 'digitalproduk-theme' ) : $args['cta_label'];
 $daily_offer = (bool) $args['daily_offer'];
@@ -18,11 +18,12 @@ $current_price = $daily_offer ? $product['checkout_price'] : $product['sale_pric
 $reference_price = $product['price'] > $current_price ? $product['price'] : ( $product['sale_price'] > $current_price ? $product['sale_price'] : 0 );
 $discount_pct = $reference_price > 0 ? (int) round( ( ( $reference_price - $current_price ) / $reference_price ) * 100 ) : 0;
 $previous_fmt = $daily_offer ? $product['price_fmt'] : $product['orig_fmt'];
-$is_marketing = $uses_lynk && is_page( 'hrd-2' ) && str_contains( $args['wrapper_attributes'], 'hrd2-purchase-block' );
-$overview_dir = is_page( 'hrd-2' ) ? '/assets/images/hrd/marketing/previews/' : '/assets/images/hrd/previews/';
+$marketing_option = digitalproduk_theme_hrd_marketing_option();
+$is_marketing = '' !== $marketing_option && str_contains( $args['wrapper_attributes'], 'hrd2-purchase-block' );
+$overview_dir = '' !== $marketing_option ? '/assets/images/hrd/marketing/previews/' : '/assets/images/hrd/previews/';
 $overview = get_theme_file_uri( $overview_dir . 'ringkasan-paket.webp' );
 $overview_preview = get_theme_file_uri( $overview_dir . 'ringkasan-paket-480.webp' );
-$overview_size = is_page( 'hrd-2' ) ? 1080 : 1254;
+$overview_size = '' !== $marketing_option ? 1080 : 1254;
 
 if ( $is_marketing ) {
     $marketing_prices = digitalproduk_get_product_prices( $product['id'] );
@@ -45,6 +46,7 @@ if ( $is_marketing ) {
         <?php get_template_part( 'template-parts/hrd-marketing-checkout', null, [
             'prices'  => $marketing_prices,
             'cta_url' => $cta_url,
+            'option'  => $marketing_option,
         ] ); ?>
     <?php else : ?>
     <div class="hrd-offer-panel">

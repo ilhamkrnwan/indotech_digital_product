@@ -10,10 +10,10 @@
 	<!-- wp:group {"className":"dp-faq-intro","layout":{"type":"constrained"}} -->
 	<div class="wp-block-group dp-faq-intro">
 		<!-- wp:heading {"textAlign":"center","fontSize":"x-large"} -->
-		<h2 class="wp-block-heading has-text-align-center has-x-large-font-size">Sebelum Membeli</h2>
+		<h2 class="wp-block-heading has-text-align-center has-x-large-font-size">Pertanyaan sebelum membeli</h2>
 		<!-- /wp:heading -->
 		<!-- wp:paragraph {"align":"center","textColor":"secondary-text","style":{"spacing":{"margin":{"bottom":"2rem"}}}} -->
-		<p class="has-text-align-center has-secondary-text-color has-text-color" style="margin-bottom:2rem">Jawaban tentang isi paket, lisensi, pembayaran, dan akses file.</p>
+		<p class="has-text-align-center has-secondary-text-color has-text-color" style="margin-bottom:2rem">Cek cara pembayaran dan akses file sebelum memilih produk.</p>
 		<!-- /wp:paragraph -->
 	</div>
 	<!-- /wp:group -->
@@ -21,31 +21,29 @@
 	<!-- wp:group {"style":{"spacing":{"blockGap":"0.75rem"}},"layout":{"type":"constrained"}} -->
 	<div class="wp-block-group">
 		<!-- wp:details -->
-		<details class="wp-block-details"><summary>Di mana saya menemukan file setelah pembayaran?</summary><!-- wp:paragraph -->
-		<p>Setelah pembayaran terkonfirmasi oleh Midtrans, Anda otomatis diarahkan ke halaman pesanan yang menampilkan tombol Download File.</p>
+		<details class="wp-block-details"><summary>Bagaimana cara mengakses file setelah pembayaran?</summary><!-- wp:paragraph -->
+		<p>Buka tautan halaman pesanan dari checkout. Tombol unduh tersedia setelah pembayaran terverifikasi dan file siap.</p>
 		<!-- /wp:paragraph --></details>
 		<!-- /wp:details -->
 
 		<!-- wp:details -->
-		<details class="wp-block-details"><summary>Boleh dipakai untuk proyek klien atau internal perusahaan?</summary><!-- wp:paragraph -->
-		<p>Boleh. Anda bebas menggunakannya untuk operasional perusahaan maupun proyek klien tanpa biaya royalti tambahan.</p>
+		<details class="wp-block-details"><summary>Apakah produk boleh digunakan untuk proyek klien?</summary><!-- wp:paragraph -->
+		<p>Periksa lisensi pada halaman detail produk sebelum membeli. Ketentuan penggunaan mengikuti lisensi tiap produk.</p>
 		<!-- /wp:paragraph --></details>
 		<!-- /wp:details -->
 
 		<!-- wp:details -->
 		<details class="wp-block-details"><summary>Metode pembayaran apa saja yang tersedia?</summary><!-- wp:paragraph -->
-		<p>Mendukung QRIS (GoPay, OVO, ShopeePay, BCA, DANA) dan Virtual Account (BCA, Mandiri, BNI, BRI).</p>
+		<p>Checkout menyediakan QRIS dan Virtual Account. Pilihan metode yang muncul dapat diperiksa di halaman pembayaran Midtrans.</p>
 		<!-- /wp:paragraph --></details>
 		<!-- /wp:details -->
 
 		<?php if ( is_front_page() ) : ?>
 			<?php
 			$storefront_questions = [
-				'Bagaimana cara melihat isi paket sebelum membeli?' => 'Buka halaman detail dari kartu produk. Periksa deskripsi, pratinjau, dan komponen yang tercantum untuk mengetahui isi paket tersebut.',
-				'Apakah semua produk bisa langsung dibeli?' => 'Produk yang tersedia untuk checkout menampilkan tombol Beli. Jika tombolnya belum tersedia, kamu masih bisa membuka halaman detail atau melihat isi paket.',
-				'Bagaimana cara mengetahui format file dan cara mengaksesnya?' => 'Periksa keterangan format berkas di halaman detail produk. Aset digital tersedia lewat tautan unduhan instan atau Google Drive setelah pembayaran terverifikasi, sesuai jenis produknya (source code, Figma, Notion, PDF, Word, atau Excel).',
-				'Apa yang dilakukan jika pembayaran masih menunggu konfirmasi?' => 'Buka tautan pesanan dari checkout, lalu perbarui status di halaman pesanan. Tautan unduhan tampil setelah pembayaran dikonfirmasi.',
-				'Bagaimana cara membuka kembali halaman pesanan?' => 'Gunakan tautan yang diberikan saat checkout. Kamu juga bisa membuka Cek pesanan, lalu masukkan nomor pesanan dan kode akses yang tercantum di tautan tersebut.',
+				'Bagaimana mengetahui produk yang sudah bisa dibeli?' => 'Periksa tombol pada halaman detail produk. Produk yang siap dibeli menampilkan pilihan untuk melanjutkan ke checkout.',
+				'Apa yang dilakukan jika pembayaran masih menunggu konfirmasi?' => 'Buka tautan pesanan dari checkout dan periksa kembali statusnya. Tombol unduh muncul setelah pembayaran terverifikasi dan file siap.',
+				'Bagaimana membuka kembali halaman pesanan?' => 'Gunakan tautan pesanan dari checkout. Jika membukanya lewat halaman Cek pesanan, masukkan nomor pesanan dan kode akses yang ada di tautan.',
 			];
 			foreach ( $storefront_questions as $question => $answer ) :
 				?>

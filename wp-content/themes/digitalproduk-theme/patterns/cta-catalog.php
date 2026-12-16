@@ -11,10 +11,10 @@ if ( is_front_page() ) :
         <div class="editorial-shell">
             <div class="dp-home-cta-inner">
                 <div>
-                    <h2 id="dp-home-cta-title">Apa yang ingin kamu kerjakan berikutnya?</h2>
-                    <p>Lihat pratinjau dan isi paket sebelum memilih aset untuk proyekmu.</p>
+                    <h2 id="dp-home-cta-title">Cari aset untuk proyekmu.</h2>
+                    <p>Buka katalog untuk melihat produk yang tersedia dan memeriksa detailnya.</p>
                 </div>
-                <a href="<?php echo esc_url( get_post_type_archive_link( 'digital_product' ) ?: home_url( '/produk/' ) ); ?>">Buka semua produk</a>
+                <a href="<?php echo esc_url( get_post_type_archive_link( 'digital_product' ) ?: home_url( '/produk/' ) ); ?>">Lihat katalog produk</a>
             </div>
         </div>
     </section>
@@ -30,10 +30,10 @@ endif;
 		<!-- wp:group {"layout":{"type":"constrained"}} -->
 		<div class="wp-block-group">
 			<!-- wp:heading {"textColor":"surface","fontSize":"x-large"} -->
-			<h2 class="wp-block-heading has-surface-color has-text-color has-x-large-font-size">Butuh aset yang spesifik?</h2>
+			<h2 class="wp-block-heading has-surface-color has-text-color has-x-large-font-size">Cari produk berdasarkan kategori.</h2>
 			<!-- /wp:heading -->
 			<!-- wp:paragraph {"style":{"color":{"text":"#cbd5e1"}}} -->
-			<p class="has-text-color" style="color:#cbd5e1">Lihat seluruh katalog dan filter berdasarkan kebutuhan proyek Anda.</p>
+			<p class="has-text-color" style="color:#cbd5e1">Gunakan filter katalog untuk mempersempit pilihan, lalu periksa halaman detail produk.</p>
 			<!-- /wp:paragraph -->
 		</div>
 		<!-- /wp:group -->
@@ -41,7 +41,7 @@ endif;
 		<!-- wp:buttons -->
 		<div class="wp-block-buttons">
 			<!-- wp:button {"backgroundColor":"primary","textColor":"surface"} -->
-			<div class="wp-block-button"><a class="wp-block-button__link has-surface-color has-primary-background-color has-text-color has-background wp-element-button" href="<?php echo esc_url( get_post_type_archive_link( 'digital_product' ) ?: home_url( '/produk/' ) ); ?>">Buka Semua Produk</a></div>
+			<div class="wp-block-button"><a class="wp-block-button__link has-surface-color has-primary-background-color has-text-color has-background wp-element-button" href="<?php echo esc_url( get_post_type_archive_link( 'digital_product' ) ?: home_url( '/produk/' ) ); ?>">Lihat katalog produk</a></div>
 			<!-- /wp:button -->
 		</div>
 		<!-- /wp:buttons -->

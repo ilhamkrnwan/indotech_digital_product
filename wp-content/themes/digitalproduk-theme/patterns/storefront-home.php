@@ -15,23 +15,23 @@ $hero_previews = [
 ];
 $category_defaults = [
     'source-code' => [
-        'description' => 'Starter kit Laravel, React, dan Next.js siap pakai untuk proyek aplikasi web.',
+        'description' => 'Starter kit aplikasi web untuk memulai pengembangan proyek.',
         'media'       => '/assets/images/products/fullstack-laravel-vue-marketplace/slide-1.svg',
     ],
     'ui-ux-figma' => [
-        'description' => 'Design system, komponen dashboard, dan UI kit Figma yang terstruktur.',
+        'description' => 'Aset Figma untuk menyusun tampilan antarmuka dan dashboard.',
         'media'       => '/assets/images/products/saas-dashboard-ui-kit-figma-pro/slide-1.svg',
     ],
     'template-notion' => [
-        'description' => 'Workspace Notion untuk kelola proyek, klien, dan alur kerja harian.',
+        'description' => 'Workspace Notion untuk mengatur proyek dan pekerjaan lepas.',
         'media'       => '/assets/images/products/ultimate-freelance-os-notion/slide-1.svg',
     ],
     'e-book' => [
-        'description' => 'Panduan praktis pengembangan web, agensi digital, dan otomasi AI.',
+        'description' => 'Panduan digital tentang pengembangan web, agensi, dan otomasi kerja.',
         'media'       => '/assets/images/products/panduan-membangun-agensi-web-modern/slide-1.svg',
     ],
     'template-hrd' => [
-        'description' => 'Starterpack dokumen HR, SOP perusahaan, kontrak kerja, KPI, dan payroll.',
+        'description' => 'Dokumen kerja HRD untuk rekrutmen, administrasi, KPI, dan penggajian.',
         'media'       => '/assets/images/hrd/previews/cover.webp',
     ],
 ];
@@ -74,17 +74,17 @@ $has_categories = count( $categories ) > 1;
         <div class="wp-block-group hero-copy dp-home-hero-copy">
             <!-- wp:heading {"level":1} -->
             <h1 class="wp-block-heading">
-                <span class="hero-line"><span class="dp-home-hero-phrase">Produk digital <span class="hero-signal" aria-hidden="true"><i></i><i></i><i></i></span></span> <span class="dp-home-hero-phrase">siap pakai</span></span>
-                <span class="hero-line"><span class="dp-home-hero-phrase">untuk proyek <span class="editorial-avatars dp-home-hero-glyphs" aria-hidden="true">
+                <span class="hero-line"><span class="dp-home-hero-phrase">Aset digital <span class="hero-signal" aria-hidden="true"><i></i><i></i><i></i></span></span> <span class="dp-home-hero-phrase">untuk</span></span>
+                <span class="hero-line"><span class="dp-home-hero-phrase">proyek dan kerja tim <span class="editorial-avatars dp-home-hero-glyphs" aria-hidden="true">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m8 8-4 4 4 4m8-8 4 4-4 4m-2-10-4 12"/></svg>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="14" rx="2"/><path d="M4 10h16m-9 0v9"/></svg>
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h8l4 4v12H6zM14 4v5h4M9 13h6m-6 3h5"/></svg>
-                </span></span> <span class="dp-home-hero-phrase">dan kerja timmu.</span></span>
+                </span></span> <span class="dp-home-hero-phrase">sehari-hari.</span></span>
             </h1>
             <!-- /wp:heading -->
 
             <!-- wp:paragraph -->
-            <p>Katalog source code web, UI kit Figma, template Notion, e-book, hingga starterpack bisnis siap edit. Tinjau isi asetnya lalu checkout otomatis dengan unduhan instan.</p>
+            <p>Pilih source code, UI kit Figma, template Notion, panduan digital, atau dokumen kerja. Buka detail produk untuk memeriksa isi, format file, dan status pembelian.</p>
             <!-- /wp:paragraph -->
 
             <!-- wp:buttons -->
@@ -130,7 +130,7 @@ $has_categories = count( $categories ) > 1;
         <div class="editorial-shell dp-home-category-layout">
             <div class="dp-home-category-intro">
                 <h2 id="kategori-produk">Jelajahi kategori</h2>
-                <p>Pilih kategori untuk menemukan aset digital bagi developer, desainer, maupun operasional tim.</p>
+                <p>Pilih kategori sesuai pekerjaanmu, lalu periksa produk yang tersedia di dalamnya.</p>
             </div>
             <ul class="dp-home-category-list" role="list">
                 <?php foreach ( $categories as $slug => $category ) : ?>
@@ -173,7 +173,7 @@ $has_categories = count( $categories ) > 1;
         <?php if ( $catalog_url ) : ?>
             <!-- wp:html -->
             <div class="dp-home-catalog-more">
-                <a href="<?php echo esc_url( $catalog_url ); ?>">Lihat selengkapnya</a>
+                <a href="<?php echo esc_url( $catalog_url ); ?>">Lihat semua produk</a>
             </div>
             <!-- /wp:html -->
         <?php endif; ?>
@@ -181,30 +181,3 @@ $has_categories = count( $categories ) > 1;
     <!-- /wp:group -->
 </section>
 <!-- /wp:group -->
-
-<!-- wp:html -->
-<section class="editorial-proof dp-home-story" aria-labelledby="dp-home-story-title">
-    <div class="editorial-shell">
-        <div class="proof-intro dp-home-story-intro">
-            <svg class="proof-icon" aria-hidden="true" focusable="false" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="21" width="26" height="20" rx="2"/><path d="M19 21v-7a7 7 0 0 1 14 0"/><circle cx="24" cy="31" r="2" fill="currentColor"/></svg>
-            <h2 id="dp-home-story-title">Mulai dari aset yang sudah disiapkan. Sesuaikan dengan proyekmu.</h2>
-        </div>
-        <div class="dp-home-story-grid">
-            <figure class="dp-home-story-figure">
-                <img src="<?php echo esc_url( get_theme_file_uri( '/assets/images/products/fullstack-laravel-vue-marketplace/slide-1.svg' ) ); ?>" alt="Pratinjau produk source code dan sistem digital Indotechnology" width="1200" height="800" loading="lazy" decoding="async">
-                <figcaption>Source code, UI kit Figma, workspace Notion &amp; starterpack bisnis</figcaption>
-            </figure>
-            <div class="dp-home-story-notes">
-                <div class="dp-home-story-note">
-                    <h3>Untuk developer &amp; desainer</h3>
-                    <p>Pakai source code aplikasi web, library komponen, dan UI kit Figma sebagai fondasi agar rilis proyek klien jauh lebih cepat.</p>
-                </div>
-                <div class="dp-home-story-note">
-                    <h3>Untuk tim bisnis &amp; operasional</h3>
-                    <p>Sesuaikan template Notion, SOP divisi, dan dokumen kerja siap edit dengan alur perusahaanmu tanpa menyusun dari nol.</p>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- /wp:html -->

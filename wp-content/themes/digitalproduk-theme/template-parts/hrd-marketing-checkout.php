@@ -251,6 +251,7 @@ $inclusions = [
                             </div>
                         <?php endif; ?>
                         <?php if ( $is_option_one ) : ?>
+                            <p class="hrd2-today-kicker"><?php esc_html_e( 'Tapi khusus order hari ini...', 'digitalproduk-theme' ); ?></p>
                             <div class="hrd2-price-compare hrd3-offer-price-caption">
                                 <span><?php esc_html_e( 'Cukup bayar', 'digitalproduk-theme' ); ?></span>
                                 <?php if ( $discount_pct > 0 ) : ?>
@@ -259,7 +260,7 @@ $inclusions = [
                             </div>
                         <?php endif; ?>
                         <p class="hrd2-pay-amount"><?php echo esc_html( digitalproduk_price( $payable ) ); ?></p>
-                        <p class="hrd2-pay-subline"><?php esc_html_e( 'Sekali bayar · tanpa biaya bulanan', 'digitalproduk-theme' ); ?></p>
+                        <p class="hrd2-pay-subline"><?php esc_html_e( 'Tidak perlu ragu lagi', 'digitalproduk-theme' ); ?></p>
                     </div>
                 <?php endif; ?>
 

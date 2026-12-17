@@ -41,7 +41,8 @@
 
   function setupHero() {
     const title = find('.dp-hrd-title');
-    if (!title || title.classList.contains('hrd2-hero-question')) return;
+    // Landing variants (/hrd, /hrd-2, /hrd-3) keep a plain headline.
+    if (!title || title.matches('.hrd2-hero-question, .hrd-primary-title, .hrd2-hero-title, .hrd3-hero-title')) return;
 
     // Keep editable Gutenberg line breaks in the same layout as the prototype.
     const lines = [document.createElement('span')];
@@ -926,13 +927,34 @@
     });
   }
 
+  // Header slides away while scrolling down and returns on scroll-up or once scrolling stops.
+  function setupHeaderAutoHide() {
+    const header = document.querySelector('.wp-site-blocks > header:has(.dp-hrd-header)');
+    if (!header) return;
+    let lastY = window.scrollY;
+    let idle = 0;
+    const show = () => header.classList.remove('is-header-hidden');
+    const locked = () => header.contains(document.activeElement) || header.querySelector('.is-menu-open');
+
+    window.addEventListener('scroll', () => {
+      const y = window.scrollY;
+      if (y > lastY + 4 && y > header.offsetHeight && !locked()) header.classList.add('is-header-hidden');
+      else if (y < lastY - 4) show();
+      lastY = y;
+      clearTimeout(idle);
+      idle = setTimeout(show, 350);
+    }, {passive: true});
+    header.addEventListener('focusin', show);
+  }
+
   function setupFloatingCheckout() {
     const panel = find('.hrd-floating-checkout');
     const offer = find('.hrd-offer-panel');
     const checkoutSection = find('.hrd2-checkout');
     const inline = find('.hrd-offer-checkout');
-    const hero = find('.hrd3-hero, .hrd-primary .editorial-hero');
+    const hero = find('.editorial-hero');
     const introPlayer = find('.hrd3-drive-player');
+    const footer = document.querySelector('.dp-hrd-footer');
     const close = panel?.querySelector('.hrd-floating-checkout-close');
     if (!offer || !inline || !close) return;
 
@@ -964,6 +986,8 @@
         shouldShow = offer.getBoundingClientRect().bottom <= 0;
       }
       if (hero?.getBoundingClientRect().bottom > window.innerHeight * .35) shouldShow = false;
+      // The footer carries its own buy link; keep the bar off it.
+      if (footer && footer.getBoundingClientRect().top < window.innerHeight) shouldShow = false;
       const playerRect = introPlayer?.getBoundingClientRect();
       if (playerRect && playerRect.top < window.innerHeight * .8 && playerRect.bottom > window.innerHeight * .2) {
         shouldShow = false;
@@ -1079,6 +1103,7 @@
   setupScroll();
   setupDriveVideoFullscreen();
   setupFloatingCheckout();
+  setupHeaderAutoHide();
   reduced.addEventListener('change', (event) => {
     if (!event.matches) return;
     activeAnimations.forEach((animation) => animation.cancel());

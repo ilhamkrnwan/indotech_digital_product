@@ -621,3 +621,624 @@
   .dp-hrd .hrd3-hero-grid > .hrd3-hero-photo { order: 1; margin-top: clamp(2rem, 6vw, 2.75rem); }
   .dp-hrd .hrd3-hero-actions { order: 2; }
 }
+
+/* ==========================================================================
+   /hrd (.dp-hrd.hrd-primary) Scroll, Idle Headline & Tactile Button Motion
+   ========================================================================== */
+
+.wp-site-blocks:has(.dp-hrd.hrd-primary) > header:has(.dp-hrd-header) .hrd-scroll-progress {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2;
+  height: 3px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--brand-blue) 0%, var(--editorial-cyan) 55%, var(--editorial-lime) 100%);
+  transform-origin: left center;
+  transform: scaleX(var(--scroll-progress, 0));
+}
+
+.dp-hrd.hrd-primary :is(.hrd3-photo-frame, .hrd-primary-catalog .hrd-landing-folder, .hrd3-scorecard-figure) {
+  overflow: hidden;
+}
+
+.dp-hrd.hrd-primary .hrd-primary-catalog .hrd-landing-folder {
+  transition: transform 280ms cubic-bezier(.16, 1, .3, 1), border-color 240ms ease, box-shadow 280ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dp-hrd.hrd-primary .hrd-primary-catalog .hrd-landing-folder:hover {
+    transform: translateY(-4px);
+    border-color: rgb(217 249 157 / 48%);
+    box-shadow: 0 1.1rem 2.2rem -0.4rem rgb(5 12 19 / 44%);
+  }
+}
+
+.dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link::after {
+  width: .52rem;
+  height: .52rem;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  content: '';
+  rotate: 45deg;
+  transition: transform 220ms cubic-bezier(.16, 1, .3, 1);
+}
+
+.dp-hrd.hrd-primary .hrd3-offer-price-tiers del.is-strike-animated {
+  position: relative;
+  display: inline-block;
+  text-decoration: none;
+}
+
+.dp-hrd.hrd-primary .hrd3-offer-price-tiers del.is-strike-animated::after {
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 1.75px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 420ms cubic-bezier(.55, .05, .2, 1);
+  content: '';
+}
+
+.dp-hrd.hrd-primary .hrd3-offer-price-tiers del.is-strike-animated.is-struck::after {
+  transform: scaleX(1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes hrd-badge-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes hrd-line-glide {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  @keyframes hrd-headline-bar {
+    0%, 55% {
+      transform: scaleX(.32);
+      opacity: .72;
+    }
+    80% {
+      transform: scaleX(1);
+      opacity: 1;
+    }
+    100% {
+      transform: scaleX(.32);
+      opacity: .72;
+    }
+  }
+
+  @keyframes hrd-price-breathe {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.022); }
+  }
+
+  @keyframes hrd-badge-pulse {
+    0%, 100% {
+      transform: scale(1);
+      box-shadow: 0 .15rem .45rem rgb(22 101 52 / 14%);
+    }
+    50% {
+      transform: scale(1.03);
+      box-shadow: 0 .28rem .85rem rgb(22 101 52 / 28%);
+    }
+  }
+
+  @keyframes hrd-btn-sheen-sweep {
+    0% {
+      opacity: 0;
+      transform: skewX(-22deg) translateX(0);
+    }
+    24% {
+      opacity: .9;
+    }
+    100% {
+      opacity: 0;
+      transform: skewX(-22deg) translateX(430%);
+    }
+  }
+
+  @keyframes hrd-btn-idle-sheen {
+    0%, 72% {
+      opacity: 0;
+      transform: skewX(-22deg) translateX(0);
+    }
+    82% {
+      opacity: .65;
+    }
+    100% {
+      opacity: 0;
+      transform: skewX(-22deg) translateX(430%);
+    }
+  }
+
+  /* Idle 1: Hero pain stack sequential spotlight */
+  .dp-hrd.hrd-primary .hrd-pain-stack > .hrd-pain-heading {
+    cursor: default;
+    transition: transform 340ms cubic-bezier(.16, 1, .3, 1), opacity 320ms ease, color 260ms ease, border-color 260ms ease;
+  }
+
+  .dp-hrd.hrd-primary .hrd-pain-stack > .hrd-pain-heading::before,
+  .dp-hrd.hrd-primary .hrd-pain-stack > .hrd-pain-heading::after {
+    transition: transform 340ms cubic-bezier(.16, 1, .3, 1), scale 340ms cubic-bezier(.16, 1, .3, 1), background-color 280ms ease, box-shadow 320ms ease;
+  }
+
+  .dp-hrd.hrd-primary .hrd-pain-stack.is-spotlight-ready > .hrd-pain-heading:not(.is-pain-active) {
+    opacity: .72;
+  }
+
+  .dp-hrd.hrd-primary .hrd-pain-stack.is-spotlight-ready > .hrd-pain-heading.is-pain-active,
+  .dp-hrd.hrd-primary .hrd-pain-stack > .hrd-pain-heading:hover {
+    opacity: 1;
+    color: var(--brand-navy);
+    border-top-color: rgb(0 87 224 / 38%);
+    transform: translateX(6px);
+  }
+
+  .dp-hrd.hrd-primary .hrd-pain-stack.is-spotlight-ready > .hrd-pain-heading.is-pain-active::before,
+  .dp-hrd.hrd-primary .hrd-pain-stack > .hrd-pain-heading:hover::before {
+    background: var(--editorial-lime);
+    box-shadow: 0 .25rem .75rem rgb(0 87 224 / 18%);
+    scale: 1.08;
+  }
+
+  .dp-hrd.hrd-primary .hrd-pain-stack.is-spotlight-ready > .hrd-pain-heading.is-pain-active::after,
+  .dp-hrd.hrd-primary .hrd-pain-stack > .hrd-pain-heading:hover::after {
+    background: var(--brand-navy);
+    scale: 1.06;
+  }
+
+  /* Idle 2: Hero floating badges gentle bobbing after entrance settles */
+  .dp-hrd.hrd-primary.is-hero-settled .hero-labels.is-inview:not(.is-hidden) li {
+    animation: hrd-badge-float 4.4s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .dp-hrd.hrd-primary.is-hero-settled .hero-labels.is-inview:not(.is-hidden) li:nth-child(2) {
+    animation-duration: 5s;
+    animation-delay: -1.4s;
+  }
+
+  .dp-hrd.hrd-primary.is-hero-settled .hero-labels.is-inview:not(.is-hidden) li:nth-child(3) {
+    animation-duration: 5.5s;
+    animation-delay: -2.7s;
+  }
+
+  .dp-hrd.hrd-primary .hero-slider:hover .hero-labels li {
+    animation-play-state: paused;
+  }
+
+  /* Idle 3: Kinetic editorial underline accents & calm focal breathing on key headlines */
+  .dp-hrd.hrd-primary .hrd-primary-title::after,
+  .dp-hrd.hrd-primary .hrd-problem-pivot-answer::after,
+  .dp-hrd.hrd-primary #hrd2-checkout-title::after {
+    display: block;
+    height: 3px;
+    margin-top: .45rem;
+    border-radius: 999px;
+    transform: scaleX(.32);
+    transform-origin: left center;
+    opacity: .72;
+    content: '';
+  }
+
+  .dp-hrd.hrd-primary .hrd-primary-title::after {
+    width: min(100%, 4.5rem);
+    background: var(--brand-blue);
+  }
+
+  .dp-hrd.hrd-primary .hrd-primary-title.is-inview::after {
+    animation: hrd-headline-bar 5.6s cubic-bezier(.16, 1, .3, 1) infinite;
+  }
+
+  .dp-hrd.hrd-primary .hrd-problem-pivot-answer::after {
+    width: min(100%, 5.5rem);
+    background: var(--editorial-lime);
+  }
+
+  .dp-hrd.hrd-primary .hrd-problem-pivot-answer.is-inview::after {
+    animation: hrd-headline-bar 4.8s cubic-bezier(.16, 1, .3, 1) infinite;
+  }
+
+  .dp-hrd.hrd-primary #hrd2-checkout-title::after {
+    width: min(100%, 6rem);
+    margin-inline: auto;
+    background: var(--brand-blue);
+    transform-origin: center center;
+  }
+
+  .dp-hrd.hrd-primary #hrd2-checkout-title.is-inview::after {
+    animation: hrd-headline-bar 5.8s cubic-bezier(.16, 1, .3, 1) infinite;
+  }
+
+  .dp-hrd.hrd-primary .hrd2-pay-amount.is-inview {
+    animation: hrd-price-breathe 4.4s ease-in-out infinite;
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-footer .footer-wordmark::after {
+    display: inline-block;
+    width: .18em;
+    height: .18em;
+    margin-inline-start: .06em;
+    border-radius: 50%;
+    background: var(--editorial-lime);
+    vertical-align: baseline;
+    content: '';
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-footer .footer-wordmark.is-inview::after {
+    animation: hrd-badge-pulse 3.6s ease-in-out infinite;
+  }
+
+  .dp-hrd.hrd-primary .hrd-problem-pivot {
+    transition: box-shadow 420ms ease, transform 320ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .dp-hrd.hrd-primary .hrd-problem-pivot.is-inview {
+    box-shadow: 0 1.2rem 2.8rem -0.6rem rgb(16 27 36 / 34%);
+  }
+
+  .dp-hrd.hrd-primary .hrd3-catalog-bonus-heading::after {
+    display: block;
+    width: min(100%, 10.5rem);
+    height: 4px;
+    margin-top: .55rem;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--editorial-lime), var(--editorial-cyan), var(--editorial-lime));
+    background-size: 200% 100%;
+    content: '';
+  }
+
+  .dp-hrd.hrd-primary .hrd3-catalog-bonus-heading.is-inview::after {
+    animation: hrd-line-glide 4.2s linear infinite;
+  }
+
+  .dp-hrd.hrd-primary .hrd2-price-badge.is-inview {
+    animation: hrd-badge-pulse 3.2s ease-in-out infinite;
+  }
+
+  /* Pause all idle loops when tab/document is hidden */
+  html.is-page-hidden :where(.dp-hrd.hrd-primary, .dp-hrd-header, .dp-hrd-footer) *,
+  html.is-page-hidden :where(.dp-hrd.hrd-primary, .dp-hrd-header, .dp-hrd-footer) *::before,
+  html.is-page-hidden :where(.dp-hrd.hrd-primary, .dp-hrd-header, .dp-hrd-footer) *::after {
+    animation-play-state: paused !important;
+  }
+
+  /* ========================================================================
+     All Buttons on /hrd: Composable Micro-Magnetic + Lift + Sheen + Tactile Press
+     ======================================================================== */
+
+  /* 1. Primary Pill CTAs */
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-header-cta .wp-block-button__link,
+  .dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link,
+  .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout,
+  .dp-hrd.hrd-primary .hrd-floating-checkout .hrd-floating-checkout-link {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transform: translate3d(var(--btn-mx, 0px), calc(var(--btn-my, 0px) + var(--btn-lift, 0px)), 0) scale(var(--btn-scale, 1));
+    transition:
+      transform 220ms cubic-bezier(.16, 1, .3, 1),
+      background-color 220ms ease,
+      color 220ms ease,
+      border-color 220ms ease,
+      box-shadow 240ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-header-cta .wp-block-button__link::before,
+  .dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link::before,
+  .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout::before,
+  .dp-hrd.hrd-primary .hrd-floating-checkout .hrd-floating-checkout-link::before,
+  .dp-hrd.hrd-primary .hrd3-drive-fullscreen::before {
+    position: absolute;
+    inset: -25% auto -25% -48%;
+    z-index: 1;
+    width: 38%;
+    background: linear-gradient(105deg, transparent, rgb(255 255 255 / 34%), transparent);
+    transform: skewX(-22deg) translateX(0);
+    opacity: 0;
+    pointer-events: none;
+    content: '';
+  }
+
+  .dp-hrd.hrd-primary .hrd-primary-hero-actions .hrd3-cta-primary > .wp-block-button__link.is-inview:not(:hover)::before,
+  .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout.is-inview:not(:hover)::before {
+    animation: hrd-btn-idle-sheen 4.8s ease-in-out infinite;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-header-cta .wp-block-button__link:hover,
+    .dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link:hover,
+    .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout:hover,
+    .dp-hrd.hrd-primary .hrd-floating-checkout .hrd-floating-checkout-link:hover {
+      --btn-lift: -2px;
+    }
+
+    .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-header-cta .wp-block-button__link:hover,
+    .dp-hrd.hrd-primary .hrd-primary-hero-actions .hrd3-cta-primary > .wp-block-button__link:hover {
+      box-shadow: 0 .65rem 1.45rem -0.35rem rgb(0 87 224 / 42%);
+    }
+
+    .dp-hrd.hrd-primary .hrd-problem-pivot .hrd3-cta-primary > .wp-block-button__link:hover {
+      box-shadow: 0 .65rem 1.5rem -0.35rem rgb(217 249 157 / 38%);
+    }
+
+    .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout:hover {
+      box-shadow: 0 1.15rem 2.25rem -0.4rem rgb(196 59 19 / 56%);
+    }
+
+    .dp-hrd.hrd-primary .hrd-floating-checkout .hrd-floating-checkout-link:hover {
+      box-shadow: 0 .5rem 1.25rem -0.3rem rgb(16 27 36 / 34%);
+    }
+
+    .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-header-cta .wp-block-button__link:hover::before,
+    .dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link:hover::before,
+    .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout:hover::before,
+    .dp-hrd.hrd-primary .hrd-floating-checkout .hrd-floating-checkout-link:hover::before,
+    .dp-hrd.hrd-primary .hrd3-drive-fullscreen:hover::before {
+      animation: hrd-btn-sheen-sweep 640ms cubic-bezier(.16, 1, .3, 1);
+    }
+
+    .dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link:hover::after {
+      transform: translateX(3px);
+    }
+
+    .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout:hover svg {
+      transform: translateX(4px);
+    }
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-header-cta .wp-block-button__link:active,
+  .dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link:active,
+  .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout:active,
+  .dp-hrd.hrd-primary .hrd-floating-checkout .hrd-floating-checkout-link:active {
+    --btn-lift: 0px;
+    --btn-scale: .97;
+    transition-duration: 95ms;
+  }
+
+  .dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout svg {
+    transition: transform 220ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  /* 2. Secondary Link-Buttons */
+  .dp-hrd.hrd-primary .hrd3-cta-secondary > .wp-block-button__link,
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-cta .wp-block-button__link {
+    position: relative;
+    text-decoration: none;
+    transition: color 200ms ease, transform 200ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .dp-hrd.hrd-primary .hrd3-cta-secondary > .wp-block-button__link::after,
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-cta .wp-block-button__link::after {
+    position: absolute;
+    inset: auto 0 .35rem;
+    height: 2px;
+    border-radius: 999px;
+    background: currentColor;
+    transform: scaleX(.35);
+    transform-origin: left center;
+    opacity: .65;
+    transition: transform 260ms cubic-bezier(.16, 1, .3, 1), opacity 200ms ease;
+    content: '';
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-cta .wp-block-button__link::after {
+    inset: auto 0 -.2rem;
+  }
+
+  .dp-hrd.hrd-primary .hrd3-cta-secondary > .wp-block-button__link:hover,
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-cta .wp-block-button__link:hover {
+    text-decoration: none;
+    transform: translateX(3px);
+  }
+
+  .dp-hrd.hrd-primary .hrd3-cta-secondary > .wp-block-button__link:hover::after,
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-cta .wp-block-button__link:hover::after {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+
+  .dp-hrd.hrd-primary .hrd3-cta-secondary > .wp-block-button__link:active,
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-cta .wp-block-button__link:active {
+    transform: scale(.98);
+  }
+
+  /* 3. Hero Slider Prev & Next Buttons */
+  .dp-hrd.hrd-primary .hero-slider-btn {
+    transform: translate3d(0, var(--btn-lift, 0px), 0) scale(var(--btn-scale, 1));
+    transition:
+      transform 220ms cubic-bezier(.16, 1, .3, 1),
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .dp-hrd.hrd-primary .hero-slider-btn::before {
+    transition: transform 200ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dp-hrd.hrd-primary .hero-slider-btn:hover {
+      --btn-lift: -2px;
+      --btn-scale: 1.07;
+      box-shadow: 0 .55rem 1.25rem rgb(11 23 39 / 22%);
+    }
+
+    .dp-hrd.hrd-primary .hero-slider-btn--prev:hover::before {
+      transform: translateX(0) rotate(-135deg);
+    }
+
+    .dp-hrd.hrd-primary .hero-slider-btn--next:hover::before {
+      transform: translateX(0) rotate(45deg);
+    }
+  }
+
+  .dp-hrd.hrd-primary .hero-slider-btn:active {
+    --btn-lift: 0px;
+    --btn-scale: .92;
+    transition-duration: 90ms;
+  }
+
+  /* 4. Video Fullscreen Button */
+  .dp-hrd.hrd-primary .hrd3-drive-fullscreen {
+    position: relative;
+    overflow: hidden;
+    transform: translate3d(0, var(--btn-lift, 0px), 0) scale(var(--btn-scale, 1));
+    transition:
+      transform 220ms cubic-bezier(.16, 1, .3, 1),
+      background-color 200ms ease,
+      color 200ms ease,
+      box-shadow 220ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dp-hrd.hrd-primary .hrd3-drive-fullscreen:hover {
+      --btn-lift: -2px;
+      box-shadow: 0 .55rem 1.25rem rgb(186 230 253 / 28%);
+    }
+  }
+
+  .dp-hrd.hrd-primary .hrd3-drive-fullscreen:active {
+    --btn-lift: 0px;
+    --btn-scale: .96;
+  }
+
+  /* 5. Floating Checkout Close Button */
+  .dp-hrd.hrd-primary .hrd-floating-checkout-close {
+    transition: background-color 200ms ease, transform 200ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  .dp-hrd.hrd-primary .hrd-floating-checkout-close svg {
+    transition: transform 220ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dp-hrd.hrd-primary .hrd-floating-checkout-close:hover svg {
+      transform: rotate(90deg);
+    }
+  }
+
+  .dp-hrd.hrd-primary .hrd-floating-checkout-close:active {
+    transform: scale(.9);
+  }
+
+  /* 6. Footer Circular Arrow CTA */
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-arrow .wp-block-button__link {
+    transform: translate3d(var(--btn-mx, 0px), var(--btn-my, 0px), 0) scale(var(--btn-scale, 1));
+    transition:
+      transform 240ms cubic-bezier(.16, 1, .3, 1),
+      background-color 220ms ease,
+      color 220ms ease,
+      box-shadow 240ms ease;
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-arrow .wp-block-button__link::before {
+    transition: transform 240ms cubic-bezier(.16, 1, .3, 1);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-arrow .wp-block-button__link:hover {
+      --btn-scale: 1.07;
+      box-shadow: 0 .75rem 1.75rem rgb(217 249 157 / 32%);
+    }
+
+    .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-arrow .wp-block-button__link:hover::before {
+      transform: translate(3px, -3px);
+    }
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-footer-arrow .wp-block-button__link:active {
+    --btn-scale: .94;
+  }
+
+  /* 7. FAQ Summary Triggers & Mobile Menu Buttons */
+  .dp-hrd.hrd-primary .hrd2-faq-item > summary {
+    transition: background-color 180ms ease, transform 140ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .dp-hrd.hrd-primary .hrd2-faq-item:not([open]) > summary:hover {
+      background: #f8fbff;
+    }
+  }
+
+  .dp-hrd.hrd-primary .hrd2-faq-item > summary:active {
+    transform: scale(.995);
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-navigation :is(.wp-block-navigation__responsive-container-open, .wp-block-navigation__responsive-container-close) {
+    transition: transform 200ms cubic-bezier(.16, 1, .3, 1), background-color 180ms ease, border-color 180ms ease;
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-navigation :is(.wp-block-navigation__responsive-container-open, .wp-block-navigation__responsive-container-close):active {
+    transform: scale(.92);
+  }
+
+  /* 8. Header Navigation Links */
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-navigation a {
+    position: relative;
+    transition: color 200ms ease;
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-navigation a::after {
+    position: absolute;
+    inset: auto 0 -.28rem;
+    height: 2px;
+    border-radius: 999px;
+    background: var(--brand-blue);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 220ms cubic-bezier(.16, 1, .3, 1);
+    content: '';
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-navigation a:hover {
+    color: var(--brand-blue);
+    text-decoration: none;
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-navigation a:hover::after {
+    transform: scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) > header:has(.dp-hrd-header) .hrd-scroll-progress {
+    display: none;
+  }
+
+  .dp-hrd.hrd-primary :is(.hrd-primary-title, .hrd-problem-pivot-answer, .hrd3-catalog-bonus-heading, #hrd2-checkout-title, .hrd2-pay-amount, .hrd2-price-badge),
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-footer .footer-wordmark {
+    transform: none !important;
+    animation: none !important;
+  }
+
+  .dp-hrd.hrd-primary :is(.hrd-primary-title, .hrd-problem-pivot-answer, .hrd3-catalog-bonus-heading, #hrd2-checkout-title)::after,
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-footer .footer-wordmark::after {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .dp-hrd.hrd-primary .hrd3-offer-price-tiers del.is-strike-animated {
+    text-decoration: line-through;
+    text-decoration-thickness: 1.75px;
+  }
+
+  .dp-hrd.hrd-primary .hrd3-offer-price-tiers del.is-strike-animated::after {
+    content: none;
+  }
+
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) :is(.dp-header-cta, .dp-footer-arrow, .dp-footer-cta) .wp-block-button__link,
+  .wp-site-blocks:has(.dp-hrd.hrd-primary) .dp-hrd-navigation a,
+  .dp-hrd.hrd-primary :is(.hrd3-cta-primary, .hrd3-cta-secondary) > .wp-block-button__link,
+  .dp-hrd.hrd-primary :is(.hrd-offer-checkout, .hrd-floating-checkout-link, .hrd-floating-checkout-close, .hero-slider-btn, .hrd3-drive-fullscreen) {
+    transform: none !important;
+    animation: none !important;
+    transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease !important;
+  }
+}

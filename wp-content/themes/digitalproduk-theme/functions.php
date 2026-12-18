@@ -108,12 +108,21 @@ add_action( 'wp_enqueue_scripts', function() {
     }
 
     if ( digitalproduk_theme_is_hrd_landing() ) {
+        $editorial_deps = [ 'digitalproduk-editorial-typing' ];
+        if ( '' !== digitalproduk_theme_hrd_marketing_option() ) {
+            // Versioned local assets keep scroll effects independent of third-party hosts.
+            $gsap_dir = '/assets/js/vendor/gsap-3.15.1/';
+            wp_register_script( 'digitalproduk-gsap', get_theme_file_uri( $gsap_dir . 'gsap.min.js' ), [], null, true );
+            wp_register_script( 'digitalproduk-scroll-trigger', get_theme_file_uri( $gsap_dir . 'ScrollTrigger.min.js' ), [ 'digitalproduk-gsap' ], null, true );
+            $editorial_deps[] = 'digitalproduk-scroll-trigger';
+        }
+
         $editorial_js = '/assets/js/hrd-editorial.js';
         $editorial_js_url = add_query_arg( 'rev', filemtime( get_theme_file_path( $editorial_js ) ), get_theme_file_uri( $editorial_js ) );
         wp_enqueue_script(
             'digitalproduk-hrd-editorial',
             $editorial_js_url,
-            [ 'digitalproduk-editorial-typing' ],
+            $editorial_deps,
             null,
             true
         );

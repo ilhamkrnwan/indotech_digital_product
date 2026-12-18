@@ -3,6 +3,7 @@
   if (!main) return;
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const isPrimaryHrd = main.classList.contains('hrd-primary');
   const find = (selector) => main.querySelector(selector);
   const all = (selector) => [...main.querySelectorAll(selector)];
   const activeAnimations = new Set();
@@ -698,9 +699,117 @@
     ], {duration: 350, delay: currentDelay + 170, easing: ease, fill: 'backwards'});
   }
 
+  function setupLandingReveals() {
+    if (isPrimaryHrd && window.gsap && window.ScrollTrigger) return;
+    if (!find('.hrd-pain-stack') || !('IntersectionObserver' in window)) return;
+
+    // Stagger only siblings entering together. Long lists never queue offscreen rows.
+    const observer = new IntersectionObserver((entries) => {
+      const groups = new Map();
+      entries.forEach(({target, isIntersecting}) => {
+        if (!isIntersecting) return;
+        observer.unobserve(target);
+        if (reduced.matches || target.matches(':focus-within')) return;
+
+        const group = target.parentElement;
+        const step = groups.get(group) || 0;
+        groups.set(group, step + 1);
+        const question = target.matches('.hrd-pain-heading');
+        const visual = target.matches('.hrd3-hero-photo, .hrd-problem-pivot, .hrd-landing-offer-image');
+        const stationary = target.matches('.hero-feature, .hrd3-drive-viewport, .hrd2-faq-item, .hrd2-compare-showcase, .wp-block-buttons');
+        const start = {opacity: stationary ? .55 : .18};
+        if (!stationary) start.translate = question ? '-12px 0' : '0 18px';
+        if (visual) start.scale = .96;
+        animate(target, [start, {opacity: 1, translate: 'none', scale: 'none'}], {
+          duration: visual ? 740 : 540,
+          delay: Math.min(step, 4) * (question ? 70 : 50),
+          easing: ease,
+          fill: 'backwards',
+        });
+      });
+    });
+
+    all(`
+      .dp-hrd-title, .hrd-problem-lead, .hrd-pain-heading, .editorial-hero .wp-block-buttons,
+      .hrd3-hero-photo, .hero-feature, .hrd-problem-story > p, .hrd-problem-pivot,
+      h2:not(.hrd-pain-heading, .dp-proof-title, .screen-reader-text), .hrd3-audience-list > li,
+      .folder-showcase-title, .folder-stage-foot, .hrd2-catalog-bonus-title,
+      .hrd3-preview-header > p, .hrd2-preview-link, .hrd3-drive-viewport,
+      .hrd2-review-list > li, .hrd2-review-reference, .proof-card, .hrd-primary-access-list > li,
+      .hrd2-compare-heading > p, .hrd2-compare-showcase, .hrd2-checkout-ledger > h3,
+      .hrd2-inclusion-list > li, .hrd2-value-rows > div, .hrd2-checkout-action-title,
+      .hrd2-offer-intro, .hrd2-price-showcase, .hrd-landing-offer-image,
+      .hrd2-trust-strip, .hrd2-checkout-note, .hrd2-faq-item
+    `).forEach((target) => observer.observe(target));
+    document.querySelectorAll('.dp-hrd-footer :is(.footer-lead, .footer-links, .footer-copyright)')
+      .forEach((target) => observer.observe(target));
+  }
+
+  function setupDocumentScroll() {
+    if (isPrimaryHrd) return;
+    const {gsap, ScrollTrigger} = window;
+    if (!gsap || !ScrollTrigger || !find('.hrd-catalog-gallery')) return;
+
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      // A deep link can leave several sticky tiles at the same visual top on refresh.
+      const stack = find('.hrd2-package-catalog .hrd-catalog-gallery');
+      const measureStack = () => stack.classList.add('is-measuring');
+      const restoreStack = () => stack.classList.remove('is-measuring');
+      if (stack) {
+        ScrollTrigger.addEventListener('refreshInit', measureStack);
+        ScrollTrigger.addEventListener('refresh', restoreStack);
+      }
+
+      // Animate the artwork, keeping sticky folder frames and anchor positions stable.
+      let folderIndex = 0;
+      all(`
+        .hrd3-audience-photo, .hrd-landing-photo, .index-companion, .hrd-landing-folder,
+        .hrd3-scorecard-figure, .hrd-landing-scorecard-art, .hrd2-review-illustration
+      `).forEach((frame) => {
+        const image = frame.querySelector('img');
+        if (!image) return;
+        const folder = frame.matches('.hrd-landing-folder');
+        const tilt = folder ? (folderIndex++ % 2 ? 1 : -1) : 0;
+        gsap.from(image, {
+          opacity: folder ? .38 : .55,
+          y: folder ? 36 : 22,
+          scale: folder ? .93 : .965,
+          rotation: tilt * 1.6,
+          ease: 'power1.out',
+          scrollTrigger: {
+            trigger: frame,
+            start: 'top bottom',
+            end: 'clamp(top 67%)',
+            scrub: true,
+          },
+        });
+      });
+
+      // Recalculate after fonts and dynamic content settle, outside the scroll handler.
+      let refreshTimer;
+      const resize = 'ResizeObserver' in window && new ResizeObserver(() => {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 160);
+      });
+      if (resize) resize.observe(main);
+      return () => {
+        clearTimeout(refreshTimer);
+        if (resize) resize.disconnect();
+        if (stack) {
+          ScrollTrigger.removeEventListener('refreshInit', measureStack);
+          ScrollTrigger.removeEventListener('refresh', restoreStack);
+          restoreStack();
+        }
+      };
+    });
+  }
+
   function setupScroll() {
     if (!('IntersectionObserver' in window) || reduced.matches) return;
-    const signature = document.querySelector('.dp-hrd-footer .footer-signature');
+    const signature = isPrimaryHrd && window.gsap && window.ScrollTrigger
+      ? null
+      : document.querySelector('.dp-hrd-footer .footer-signature');
     const effects = new Map([
       [find('.hero-media:not(.hero-product-cover)'), (target) => {
         animate(target.querySelector('img'), [{clipPath: 'inset(0 0 0 14%)', scale: 1.075}, {clipPath: 'inset(0)', scale: 1}], {duration: 820, easing: ease});
@@ -1093,6 +1202,661 @@
     setPosition(Number(range.value) || 50);
   }
 
+  function setupPrimaryHrdMotion() {
+    if (!isPrimaryHrd) return;
+
+    const syncVisibility = () => {
+      document.documentElement.classList.toggle('is-page-hidden', document.hidden);
+    };
+    syncVisibility();
+    document.addEventListener('visibilitychange', syncVisibility);
+
+    // Gate CSS idle loops on viewport presence so offscreen headlines cost nothing.
+    if ('IntersectionObserver' in window) {
+      const idleObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          entry.target.classList.toggle('is-inview', entry.isIntersecting);
+        });
+      }, {rootMargin: '0px 0px -6% 0px', threshold: 0.05});
+
+      [
+        ...all(`
+          .hrd-primary-title, .hero-labels, .hrd-problem-pivot, .hrd-problem-pivot-answer,
+          .hrd3-catalog-bonus-heading, #hrd2-checkout-title, .hrd2-pay-amount, .hrd2-price-badge,
+          .hrd-primary-hero-actions .hrd3-cta-primary > .wp-block-button__link,
+          .hrd2-checkout-action .hrd-offer-checkout
+        `),
+        ...document.querySelectorAll('.dp-hrd-footer .footer-wordmark'),
+      ].forEach((el) => idleObserver.observe(el));
+    }
+
+    // Hero pain-stack sequential spotlight (pauses offscreen, on hover/focus, and on hidden tab).
+    const painStack = find('.hrd-pain-stack');
+    const painItems = painStack ? [...painStack.querySelectorAll(':scope > .hrd-pain-heading')] : [];
+    let painTimer = 0;
+    let painActiveIndex = 0;
+    let painInView = !('IntersectionObserver' in window);
+    let painPausedByUser = false;
+
+    const applyPainSpotlight = (index) => {
+      painActiveIndex = (index + painItems.length) % painItems.length;
+      painItems.forEach((item, i) => item.classList.toggle('is-pain-active', i === painActiveIndex));
+    };
+
+    const stopPainCycle = () => {
+      clearInterval(painTimer);
+      painTimer = 0;
+    };
+
+    const syncPainCycle = () => {
+      stopPainCycle();
+      if (!painStack || painItems.length < 2 || reduced.matches) {
+        painStack?.classList.remove('is-spotlight-ready');
+        painItems.forEach((item) => item.classList.remove('is-pain-active'));
+        return;
+      }
+      painStack.classList.add('is-spotlight-ready');
+      applyPainSpotlight(painActiveIndex);
+      if (!painInView || document.hidden || painPausedByUser) return;
+      painTimer = window.setInterval(() => applyPainSpotlight(painActiveIndex + 1), 2600);
+    };
+
+    if (painStack && painItems.length > 1) {
+      if ('IntersectionObserver' in window) {
+        const painObserver = new IntersectionObserver(([entry]) => {
+          painInView = entry.isIntersecting;
+          syncPainCycle();
+        }, {threshold: 0.2});
+        painObserver.observe(painStack);
+      }
+
+      painItems.forEach((item, index) => {
+        item.addEventListener('pointerenter', () => {
+          painPausedByUser = true;
+          applyPainSpotlight(index);
+          syncPainCycle();
+        });
+        item.addEventListener('focusin', () => {
+          painPausedByUser = true;
+          applyPainSpotlight(index);
+          syncPainCycle();
+        });
+      });
+
+      painStack.addEventListener('pointerleave', () => {
+        painPausedByUser = false;
+        syncPainCycle();
+      });
+      painStack.addEventListener('focusout', (event) => {
+        if (painStack.contains(event.relatedTarget)) return;
+        painPausedByUser = false;
+        syncPainCycle();
+      });
+      document.addEventListener('visibilitychange', syncPainCycle);
+      reduced.addEventListener('change', syncPainCycle);
+    }
+
+    // Subtle desktop micro-magnetic pull on primary CTAs (composes with CSS lift & scale).
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    if (finePointer.matches && !reduced.matches) {
+      const magneticButtons = document.querySelectorAll([
+        '.dp-header-cta .wp-block-button__link',
+        '.dp-hrd.hrd-primary .hrd3-cta-primary > .wp-block-button__link',
+        '.dp-hrd.hrd-primary .hrd2-checkout-action .hrd-offer-checkout',
+        '.dp-hrd.hrd-primary .hrd-floating-checkout .hrd-floating-checkout-link',
+        '.dp-hrd-footer .dp-footer-arrow .wp-block-button__link',
+      ].join(', '));
+
+      magneticButtons.forEach((button) => {
+        let rafId = 0;
+        let nextX = 0;
+        let nextY = 0;
+
+        const commit = () => {
+          rafId = 0;
+          button.style.setProperty('--btn-mx', `${nextX.toFixed(2)}px`);
+          button.style.setProperty('--btn-my', `${nextY.toFixed(2)}px`);
+        };
+
+        const reset = () => {
+          nextX = 0;
+          nextY = 0;
+          if (!rafId) rafId = requestAnimationFrame(commit);
+        };
+
+        button.addEventListener('pointermove', (event) => {
+          if (reduced.matches || event.pointerType !== 'mouse') return;
+          const rect = button.getBoundingClientRect();
+          if (!rect.width || !rect.height) return;
+          const nx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width - 0.5) * 2));
+          const ny = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height - 0.5) * 2));
+          nextX = nx * 4;
+          nextY = ny * 2.5;
+          if (!rafId) rafId = requestAnimationFrame(commit);
+        });
+        button.addEventListener('pointerleave', reset);
+        button.addEventListener('pointercancel', reset);
+        button.addEventListener('blur', reset);
+      });
+    }
+
+    const {gsap, ScrollTrigger} = window;
+    if (!gsap || !ScrollTrigger) {
+      main.classList.add('is-hero-settled');
+      syncPainCycle();
+      return;
+    }
+
+    gsap.registerPlugin(ScrollTrigger);
+    gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+      const easeOut = 'power3.out';
+      const header = document.querySelector('.wp-site-blocks > header:has(.dp-hrd-header)');
+      let progressBar = null;
+      if (header) {
+        progressBar = document.createElement('div');
+        progressBar.className = 'hrd-scroll-progress';
+        progressBar.setAttribute('aria-hidden', 'true');
+        header.append(progressBar);
+        gsap.fromTo(progressBar, {scaleX: 0}, {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            start: 0,
+            end: 'max',
+            scrub: 0.15,
+          },
+        });
+      }
+
+      // Hero choreographed entrance
+      const heroTl = gsap.timeline({
+        defaults: {ease: easeOut, clearProps: 'transform,opacity'},
+        onComplete: () => {
+          main.classList.add('is-hero-settled');
+          syncPainCycle();
+        },
+      });
+      const heroTitle = find('.hrd-primary-title');
+      const heroLead = find('.hrd-problem-lead');
+      const heroActions = all('.hrd-primary-hero-actions .wp-block-button');
+      const heroFeature = find('.hero-feature');
+      const heroLabels = all('.hero-labels li');
+
+      if (heroTitle) heroTl.from(heroTitle, {y: 20, opacity: 0, duration: 0.55}, 0);
+      if (heroLead) heroTl.from(heroLead, {y: 14, opacity: 0, duration: 0.45}, 0.08);
+      if (painItems.length) heroTl.from(painItems, {x: -16, opacity: 0, duration: 0.48, stagger: 0.065}, 0.14);
+      if (heroActions.length) heroTl.from(heroActions, {y: 16, opacity: 0, duration: 0.46, stagger: 0.08}, 0.34);
+      if (heroFeature) heroTl.from(heroFeature, {y: 24, scale: 0.96, opacity: 0, duration: 0.68}, 0.12);
+      if (heroLabels.length) {
+        heroTl.from(heroLabels, {
+          y: 14,
+          scale: 0.72,
+          opacity: 0,
+          duration: 0.48,
+          stagger: 0.09,
+          ease: 'back.out(1.45)',
+        }, 0.38);
+      }
+
+      if (heroFeature) {
+        gsap.to(heroFeature, {
+          yPercent: -4,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: find('.editorial-hero'),
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+          },
+        });
+      }
+
+      // #tantangan: story paragraphs + pivot breakout card
+      const storyParagraphs = all('.hrd-problem-story > p');
+      if (storyParagraphs.length) {
+        gsap.from(storyParagraphs, {
+          y: 22,
+          opacity: 0,
+          duration: 0.58,
+          stagger: 0.09,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: find('.hrd-problem-story'), start: 'top 85%', once: true},
+        });
+      }
+
+      const pivotCard = find('.hrd-problem-pivot');
+      if (pivotCard) {
+        gsap.from(pivotCard, {
+          y: 28,
+          scale: 0.97,
+          opacity: 0,
+          duration: 0.7,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: pivotCard, start: 'top 86%', once: true},
+        });
+        const pivotItems = pivotCard.querySelectorAll('.hrd-problem-pivot-copy > p, .hrd-problem-actions .wp-block-button');
+        if (pivotItems.length) {
+          gsap.from(pivotItems, {
+            y: 16,
+            opacity: 0,
+            duration: 0.52,
+            stagger: 0.07,
+            delay: 0.12,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: pivotCard, start: 'top 86%', once: true},
+          });
+        }
+      }
+
+      // #untuk-siapa: audience title, clip-path photo reveal + scrub depth, staggered list
+      const audienceSection = find('.hrd3-audience');
+      if (audienceSection) {
+        const audienceTitle = audienceSection.querySelector('.hrd3-audience-title');
+        const audiencePhoto = audienceSection.querySelector('.hrd3-audience-photo');
+        const audienceImg = audiencePhoto?.querySelector('img');
+        const audienceList = [...audienceSection.querySelectorAll('.hrd3-audience-list > li')];
+
+        if (audienceTitle) {
+          gsap.from(audienceTitle, {
+            y: 24,
+            opacity: 0,
+            duration: 0.62,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: audienceTitle, start: 'top 86%', once: true},
+          });
+        }
+        if (audiencePhoto) {
+          gsap.fromTo(audiencePhoto,
+            {clipPath: 'inset(0 0 12% 0 round 1.125rem)', opacity: 0.4},
+            {
+              clipPath: 'inset(0 0 0% 0 round 1.125rem)',
+              opacity: 1,
+              duration: 0.76,
+              ease: easeOut,
+              clearProps: 'clipPath,opacity',
+              scrollTrigger: {trigger: audiencePhoto, start: 'top 86%', once: true},
+            });
+        }
+        if (audienceImg) {
+          gsap.fromTo(audienceImg, {scale: 1.08, yPercent: 4}, {
+            scale: 1,
+            yPercent: -2,
+            ease: 'none',
+            scrollTrigger: {trigger: audiencePhoto, start: 'top bottom', end: 'bottom top', scrub: 0.45},
+          });
+        }
+        if (audienceList.length) {
+          gsap.from(audienceList, {
+            x: 20,
+            opacity: 0,
+            duration: 0.56,
+            stagger: 0.09,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: audienceSection.querySelector('.hrd3-audience-list'), start: 'top 86%', once: true},
+          });
+        }
+      }
+
+      // #isi-paket: header, 10 folder cards batched by row, subtle image depth, bonus interrupter
+      const catalogHeading = find('.hrd3-catalog-header h2');
+      if (catalogHeading) {
+        gsap.from(catalogHeading, {
+          y: 24,
+          opacity: 0,
+          duration: 0.6,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: catalogHeading, start: 'top 86%', once: true},
+        });
+      }
+
+      const catalogTiles = all('.hrd-catalog-tile');
+      if (catalogTiles.length) {
+        ScrollTrigger.batch(catalogTiles, {
+          start: 'top 88%',
+          once: true,
+          onEnter: (batch) => gsap.from(batch, {
+            y: 34,
+            scale: 0.94,
+            opacity: 0,
+            duration: 0.62,
+            stagger: 0.08,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+          }),
+        });
+
+        catalogTiles.forEach((tile) => {
+          const img = tile.querySelector('.hrd-landing-folder img');
+          if (!img) return;
+          gsap.fromTo(img, {scale: 1.05, yPercent: 4}, {
+            scale: 1,
+            yPercent: -2,
+            ease: 'none',
+            scrollTrigger: {trigger: tile, start: 'top bottom', end: 'bottom top', scrub: 0.5},
+          });
+        });
+      }
+
+      const bonusHeading = find('.hrd3-catalog-bonus-heading');
+      if (bonusHeading) {
+        gsap.from(bonusHeading, {
+          y: 24,
+          scale: 0.96,
+          opacity: 0,
+          duration: 0.65,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: bonusHeading, start: 'top 86%', once: true},
+        });
+      }
+
+      // #pratinjau: intro video + KPI scorecard
+      const videoHeading = find('#video-hrd h2');
+      const drivePlayer = find('.hrd3-drive-player');
+      if (videoHeading) {
+        gsap.from(videoHeading, {
+          y: 22,
+          opacity: 0,
+          duration: 0.58,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: videoHeading, start: 'top 86%', once: true},
+        });
+      }
+      if (drivePlayer) {
+        gsap.from(drivePlayer, {
+          y: 28,
+          scale: 0.96,
+          opacity: 0,
+          duration: 0.68,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: drivePlayer, start: 'top 86%', once: true},
+        });
+      }
+
+      const previewHeaderItems = all('.hrd3-preview-header > *');
+      if (previewHeaderItems.length) {
+        gsap.from(previewHeaderItems, {
+          y: 22,
+          opacity: 0,
+          duration: 0.58,
+          stagger: 0.08,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: find('.hrd3-preview-header'), start: 'top 86%', once: true},
+        });
+      }
+
+      const scorecardFigure = find('.hrd3-scorecard-figure');
+      const scorecardImg = scorecardFigure?.querySelector('img');
+      if (scorecardFigure) {
+        gsap.from(scorecardFigure, {
+          y: 26,
+          scale: 0.96,
+          opacity: 0,
+          duration: 0.68,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: scorecardFigure, start: 'top 86%', once: true},
+        });
+      }
+      if (scorecardImg) {
+        gsap.fromTo(scorecardImg, {scale: 1.05}, {
+          scale: 1,
+          ease: 'none',
+          scrollTrigger: {trigger: scorecardFigure, start: 'top bottom', end: 'center center', scrub: 0.45},
+        });
+      }
+
+      // #penawaran: checkout ledger, action card, and price climax
+      const checkoutTitle = find('#hrd2-checkout-title');
+      if (checkoutTitle) {
+        gsap.from(checkoutTitle, {
+          y: 24,
+          opacity: 0,
+          duration: 0.6,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: checkoutTitle, start: 'top 86%', once: true},
+        });
+      }
+
+      const ledger = find('.hrd2-checkout-ledger');
+      if (ledger) {
+        const ledgerHeading = ledger.querySelector(':scope > h3');
+        const inclusionItems = [...ledger.querySelectorAll('.hrd2-inclusion-list > li')];
+        const checkBadges = [...ledger.querySelectorAll('.hrd2-check-badge')];
+        const valueRows = [...ledger.querySelectorAll('.hrd2-value-rows > div')];
+
+        if (ledgerHeading) {
+          gsap.from(ledgerHeading, {
+            y: 18,
+            opacity: 0,
+            duration: 0.5,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: ledger, start: 'top 86%', once: true},
+          });
+        }
+        if (inclusionItems.length) {
+          gsap.from(inclusionItems, {
+            x: -14,
+            opacity: 0,
+            duration: 0.48,
+            stagger: 0.055,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: ledger.querySelector('.hrd2-inclusion-list'), start: 'top 86%', once: true},
+          });
+        }
+        if (checkBadges.length) {
+          gsap.from(checkBadges, {
+            scale: 0.5,
+            duration: 0.46,
+            stagger: 0.055,
+            ease: 'back.out(1.8)',
+            clearProps: 'transform',
+            scrollTrigger: {trigger: ledger.querySelector('.hrd2-inclusion-list'), start: 'top 86%', once: true},
+          });
+        }
+        if (valueRows.length) {
+          gsap.from(valueRows, {
+            y: 12,
+            opacity: 0,
+            duration: 0.46,
+            stagger: 0.06,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: ledger.querySelector('.hrd2-value-rows'), start: 'top 88%', once: true},
+          });
+        }
+      }
+
+      const checkoutAction = find('.hrd2-checkout-action');
+      const strikeEls = all('.hrd3-offer-price-tiers del');
+      if (checkoutAction) {
+        gsap.from(checkoutAction, {
+          y: 30,
+          scale: 0.97,
+          opacity: 0,
+          duration: 0.68,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: checkoutAction, start: 'top 86%', once: true},
+        });
+
+        const priceShowcase = checkoutAction.querySelector('.hrd2-price-showcase');
+        if (priceShowcase) {
+          strikeEls.forEach((del) => del.classList.add('is-strike-animated'));
+          const priceTl = gsap.timeline({
+            scrollTrigger: {trigger: priceShowcase, start: 'top 86%', once: true},
+          });
+          const tierRows = priceShowcase.querySelectorAll('.hrd3-offer-price-tiers > div');
+          const badge = priceShowcase.querySelector('.hrd2-price-badge');
+          const payAmount = priceShowcase.querySelector('.hrd2-pay-amount');
+
+          if (tierRows.length) {
+            priceTl.from(tierRows, {
+              y: 10,
+              opacity: 0,
+              duration: 0.4,
+              stagger: 0.08,
+              ease: easeOut,
+              clearProps: 'transform,opacity',
+            }, 0);
+          }
+          priceTl.add(() => {
+            strikeEls.forEach((del) => del.classList.add('is-struck'));
+          }, 0.22);
+          if (badge) {
+            priceTl.from(badge, {
+              scale: 0.82,
+              opacity: 0,
+              duration: 0.42,
+              ease: 'back.out(1.7)',
+              clearProps: 'transform,opacity',
+            }, 0.26);
+          }
+          if (payAmount) {
+            priceTl.from(payAmount, {
+              y: 18,
+              scale: 0.92,
+              opacity: 0,
+              duration: 0.58,
+              ease: easeOut,
+              clearProps: 'transform,opacity',
+            }, 0.34);
+          }
+        }
+
+        const offerImage = checkoutAction.querySelector('.hrd-landing-offer-image');
+        if (offerImage) {
+          gsap.from(offerImage, {
+            y: 20,
+            scale: 0.95,
+            opacity: 0,
+            duration: 0.6,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: offerImage, start: 'top 88%', once: true},
+          });
+        }
+
+        const trustItems = [...checkoutAction.querySelectorAll('.hrd2-trust-strip > li')];
+        if (trustItems.length) {
+          gsap.from(trustItems, {
+            y: 10,
+            opacity: 0,
+            duration: 0.42,
+            stagger: 0.06,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: checkoutAction.querySelector('.hrd2-trust-strip'), start: 'top 90%', once: true},
+          });
+        }
+      }
+
+      // #bukti (cara akses) & #faq
+      const proofTitle = find('#proof-title');
+      const accessSteps = all('.hrd-primary-access-list > li');
+      if (proofTitle) {
+        gsap.from(proofTitle, {
+          y: 22,
+          opacity: 0,
+          duration: 0.58,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: proofTitle, start: 'top 86%', once: true},
+        });
+      }
+      if (accessSteps.length) {
+        gsap.from(accessSteps, {
+          y: 18,
+          opacity: 0,
+          duration: 0.52,
+          stagger: 0.09,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: find('.hrd-primary-access-list'), start: 'top 86%', once: true},
+        });
+      }
+
+      const faqTitle = find('.hrd3-faq-shell h2');
+      const faqItems = all('.hrd2-faq-item');
+      if (faqTitle) {
+        gsap.from(faqTitle, {
+          y: 22,
+          opacity: 0,
+          duration: 0.58,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: faqTitle, start: 'top 86%', once: true},
+        });
+      }
+      if (faqItems.length) {
+        gsap.from(faqItems, {
+          y: 16,
+          opacity: 0,
+          duration: 0.48,
+          stagger: 0.065,
+          ease: easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {trigger: find('.hrd3-faq-shell'), start: 'top 84%', once: true},
+        });
+      }
+
+      // Footer entrance
+      const footerEl = document.querySelector('.dp-hrd-footer');
+      if (footerEl) {
+        const footerBlocks = footerEl.querySelectorAll('.footer-lead, .footer-links, .footer-copyright');
+        if (footerBlocks.length) {
+          gsap.from(footerBlocks, {
+            y: 22,
+            opacity: 0,
+            duration: 0.58,
+            stagger: 0.09,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: footerEl, start: 'top 88%', once: true},
+          });
+        }
+        const wordmark = footerEl.querySelector('.footer-wordmark');
+        if (wordmark) {
+          gsap.from(wordmark, {
+            y: 36,
+            opacity: 0,
+            duration: 0.78,
+            ease: easeOut,
+            clearProps: 'transform,opacity',
+            scrollTrigger: {trigger: wordmark, start: 'top 92%', once: true},
+          });
+        }
+      }
+
+      let refreshTimer;
+      const resize = 'ResizeObserver' in window && new ResizeObserver(() => {
+        clearTimeout(refreshTimer);
+        refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 160);
+      });
+      if (resize) resize.observe(main);
+
+      return () => {
+        clearTimeout(refreshTimer);
+        if (resize) resize.disconnect();
+        progressBar?.remove();
+        strikeEls.forEach((del) => del.classList.remove('is-strike-animated', 'is-struck'));
+        stopPainCycle();
+      };
+    });
+  }
+
   setupHero();
   setupHeroSlider();
   setupHoverLabels();
@@ -1104,10 +1868,13 @@
   setupDriveVideoFullscreen();
   setupFloatingCheckout();
   setupHeaderAutoHide();
+  setupLandingReveals();
+  setupPrimaryHrdMotion();
   reduced.addEventListener('change', (event) => {
     if (!event.matches) return;
     activeAnimations.forEach((animation) => animation.cancel());
     activeCounters.forEach((finish) => finish());
     finishStatementTyping?.();
   });
+  setupDocumentScroll();
 })();

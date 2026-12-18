@@ -1445,7 +1445,7 @@
     margin-top: .5rem;
   }
 
-  .hrd-artwork-opsi-2 .dp-hrd .hrd-catalog-tile {
+  .hrd-artwork-opsi-2 .dp-hrd .hrd-catalog-gallery:not(.is-measuring) > .hrd-catalog-tile {
     position: sticky;
     top: var(--hrd-stack-top);
     z-index: 1;

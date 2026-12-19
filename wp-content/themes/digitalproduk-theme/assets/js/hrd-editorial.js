@@ -1857,6 +1857,215 @@
     });
   }
 
+  function setupCheckoutToast() {
+    if (!isPrimaryHrd) return;
+
+    const checkoutEntries = [
+      {name: 'Rina Kusuma', city: 'Jakarta', time: 'Baru saja'},
+      {name: 'Dimas Pratama', city: 'Surabaya', time: '2 menit lalu'},
+      {name: 'Nadia Putri', city: 'Bandung', time: '4 menit lalu'},
+      {name: 'Hendra Wijaya', city: 'Semarang', time: '6 menit lalu'},
+      {name: 'Siti Rahmawati', city: 'Yogyakarta', time: '8 menit lalu'},
+      {name: 'Fajar Nugroho', city: 'Tangerang', time: '11 menit lalu'},
+      {name: 'Dewi Lestari', city: 'Bekasi', time: '14 menit lalu'},
+      {name: 'Arif Budiman', city: 'Medan', time: '17 menit lalu'},
+      {name: 'Putri Amelia', city: 'Makassar', time: '21 menit lalu'},
+      {name: 'Rizky Saputra', city: 'Depok', time: '25 menit lalu'},
+      {name: 'Ayu Permatasari', city: 'Denpasar', time: '29 menit lalu'},
+      {name: 'Bayu Santoso', city: 'Malang', time: '34 menit lalu'},
+      {name: 'Kartika Sari', city: 'Bogor', time: '38 menit lalu'},
+      {name: 'Yoga Mahendra', city: 'Solo', time: '43 menit lalu'},
+      {name: 'Maya Anggraini', city: 'Palembang', time: '49 menit lalu'},
+      {name: 'Eko Prasetyo', city: 'Balikpapan', time: '55 menit lalu'},
+      {name: 'Intan Cahyani', city: 'Pekanbaru', time: '1 jam lalu'},
+      {name: 'Andi Firmansyah', city: 'Batam', time: '1 jam lalu'},
+      {name: 'Larasati Wibowo', city: 'Sidoarjo', time: '2 jam lalu'},
+      {name: 'Reza Kurniawan', city: 'Bandar Lampung', time: '2 jam lalu'},
+    ];
+
+    const FIRST_SHOW_MS = 3000;
+    const VISIBLE_MS = 5500;
+    const NEXT_DELAY_MS = 10000;
+    const svgNs = 'http://www.w3.org/2000/svg';
+
+    const toast = document.createElement('aside');
+    toast.className = 'hrd-checkout-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    toast.setAttribute('aria-atomic', 'true');
+    toast.style.setProperty('--toast-duration', `${VISIBLE_MS}ms`);
+
+    const avatar = document.createElement('span');
+    avatar.className = 'hrd-toast-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    const personSvg = document.createElementNS(svgNs, 'svg');
+    personSvg.setAttribute('width', '20');
+    personSvg.setAttribute('height', '20');
+    personSvg.setAttribute('viewBox', '0 0 24 24');
+    personSvg.setAttribute('fill', 'none');
+    personSvg.setAttribute('stroke', 'currentColor');
+    personSvg.setAttribute('stroke-width', '2');
+    personSvg.setAttribute('stroke-linecap', 'round');
+    personSvg.setAttribute('stroke-linejoin', 'round');
+    const head = document.createElementNS(svgNs, 'circle');
+    head.setAttribute('cx', '12');
+    head.setAttribute('cy', '8');
+    head.setAttribute('r', '4');
+    const bodyPath = document.createElementNS(svgNs, 'path');
+    bodyPath.setAttribute('d', 'M4 20c0-4 3.6-7 8-7s8 3 8 7');
+    personSvg.append(head, bodyPath);
+    avatar.append(personSvg);
+
+    const content = document.createElement('div');
+    content.className = 'hrd-toast-body';
+    const nameLine = document.createElement('p');
+    nameLine.className = 'hrd-toast-name';
+    const nameText = document.createElement('span');
+    const cityText = document.createElement('span');
+    cityText.className = 'hrd-toast-city';
+    nameLine.append(nameText, cityText);
+
+    const actionLine = document.createElement('p');
+    actionLine.className = 'hrd-toast-action';
+    actionLine.append('Baru saja checkout ');
+    const kitStrong = document.createElement('strong');
+    kitStrong.textContent = 'HRD Kit';
+    actionLine.append(kitStrong);
+
+    const metaLine = document.createElement('p');
+    metaLine.className = 'hrd-toast-meta';
+    content.append(nameLine, actionLine, metaLine);
+
+    const closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'hrd-toast-close';
+    closeBtn.setAttribute('aria-label', 'Tutup notifikasi checkout');
+    const closeSvg = document.createElementNS(svgNs, 'svg');
+    closeSvg.setAttribute('width', '16');
+    closeSvg.setAttribute('height', '16');
+    closeSvg.setAttribute('viewBox', '0 0 24 24');
+    closeSvg.setAttribute('fill', 'none');
+    closeSvg.setAttribute('stroke', 'currentColor');
+    closeSvg.setAttribute('stroke-width', '2.2');
+    closeSvg.setAttribute('stroke-linecap', 'round');
+    closeSvg.setAttribute('aria-hidden', 'true');
+    const closePath = document.createElementNS(svgNs, 'path');
+    closePath.setAttribute('d', 'm6 6 12 12M18 6 6 18');
+    closeSvg.append(closePath);
+    closeBtn.append(closeSvg);
+
+    const progress = document.createElement('span');
+    progress.className = 'hrd-toast-progress';
+    progress.setAttribute('aria-hidden', 'true');
+
+    toast.append(avatar, content, closeBtn, progress);
+    main.append(toast);
+
+    let index = 0;
+    let dismissed = false;
+    let paused = false;
+    let isShowing = false;
+    let showTimer = 0;
+    let hideTimer = 0;
+    let hideStartedAt = 0;
+    let hideRemainingMs = VISIBLE_MS;
+
+    const clearTimers = () => {
+      window.clearTimeout(showTimer);
+      window.clearTimeout(hideTimer);
+      showTimer = 0;
+      hideTimer = 0;
+    };
+
+    const scheduleShow = (delayMs) => {
+      if (dismissed || document.hidden) return;
+      window.clearTimeout(showTimer);
+      showTimer = window.setTimeout(showNext, delayMs);
+    };
+
+    const scheduleHide = (delayMs) => {
+      if (dismissed || paused || document.hidden) return;
+      hideStartedAt = performance.now();
+      hideRemainingMs = delayMs;
+      window.clearTimeout(hideTimer);
+      hideTimer = window.setTimeout(hideToast, delayMs);
+    };
+
+    const hideToast = () => {
+      window.clearTimeout(hideTimer);
+      hideTimer = 0;
+      isShowing = false;
+      toast.classList.remove('is-visible');
+      scheduleShow(NEXT_DELAY_MS);
+    };
+
+    const showNext = () => {
+      if (dismissed || document.hidden) return;
+      const entry = checkoutEntries[index];
+      index = (index + 1) % checkoutEntries.length;
+
+      nameText.textContent = entry.name;
+      cityText.textContent = ` · ${entry.city}`;
+      metaLine.textContent = `${entry.time} · Terverifikasi`;
+
+      toast.classList.remove('is-visible');
+      void progress.offsetWidth;
+      toast.classList.add('is-visible');
+      isShowing = true;
+      hideRemainingMs = VISIBLE_MS;
+      scheduleHide(VISIBLE_MS);
+    };
+
+    const pauseHide = () => {
+      if (!isShowing || paused) return;
+      paused = true;
+      const elapsed = performance.now() - hideStartedAt;
+      hideRemainingMs = Math.max(800, hideRemainingMs - elapsed);
+      window.clearTimeout(hideTimer);
+      hideTimer = 0;
+    };
+
+    const resumeHide = () => {
+      if (!paused) return;
+      paused = false;
+      if (isShowing && !document.hidden) scheduleHide(hideRemainingMs);
+    };
+
+    toast.addEventListener('pointerenter', pauseHide);
+    toast.addEventListener('pointerleave', resumeHide);
+    toast.addEventListener('focusin', pauseHide);
+    toast.addEventListener('focusout', (event) => {
+      if (toast.contains(event.relatedTarget)) return;
+      resumeHide();
+    });
+
+    closeBtn.addEventListener('click', () => {
+      dismissed = true;
+      isShowing = false;
+      clearTimers();
+      toast.classList.remove('is-visible');
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (dismissed) return;
+      if (document.hidden) {
+        if (isShowing && hideTimer) {
+          const elapsed = performance.now() - hideStartedAt;
+          hideRemainingMs = Math.max(800, hideRemainingMs - elapsed);
+        }
+        clearTimers();
+        return;
+      }
+      if (isShowing) {
+        if (!paused) scheduleHide(hideRemainingMs);
+      } else {
+        scheduleShow(NEXT_DELAY_MS);
+      }
+    });
+
+    scheduleShow(FIRST_SHOW_MS);
+  }
+
   setupHero();
   setupHeroSlider();
   setupHoverLabels();
@@ -1870,6 +2079,7 @@
   setupHeaderAutoHide();
   setupLandingReveals();
   setupPrimaryHrdMotion();
+  setupCheckoutToast();
   reduced.addEventListener('change', (event) => {
     if (!event.matches) return;
     activeAnimations.forEach((animation) => animation.cancel());

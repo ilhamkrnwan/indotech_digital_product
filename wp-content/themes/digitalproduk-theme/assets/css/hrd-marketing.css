@@ -2594,21 +2594,34 @@
 
 .dp-hrd .hrd-problem-story {
   display: grid;
-  gap: .85rem;
-  max-width: 52ch;
+  gap: .75rem;
+  max-width: 34ch;
 }
 
 .dp-hrd .hrd-problem-story > p {
   margin: 0;
-  color: #334155;
-  font-size: clamp(.98rem, 1.12vw, 1.04rem);
-  line-height: 1.65;
+  color: #475569;
+  font-size: clamp(.98rem, 1.15vw, 1.06rem);
+  line-height: 1.58;
   text-wrap: pretty;
+}
+
+.dp-hrd .hrd-problem-story > p:first-child {
+  color: var(--brand-navy);
+  font-size: clamp(1.55rem, 2.75vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.dp-hrd .hrd-problem-story > p + p {
+  max-width: 38ch;
 }
 
 .dp-hrd .hrd-problem-pivot {
   display: grid;
-  gap: 1.35rem;
+  gap: 1.15rem;
   padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.35rem, 3.5vw, 2.75rem);
   border-radius: var(--editorial-card-radius);
   background: var(--editorial-dark);
